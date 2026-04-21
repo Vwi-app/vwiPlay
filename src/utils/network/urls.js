@@ -7,7 +7,7 @@ export const APP_URLS = {
   LoginDetailsDealer: 'api/data/LoginDetails',
   baseapiurl: 'http://native.stdigipe.in/',
   baseWebUrl: 'stdigipe.in/',
-  AppName: 'sonic swipe',
+  AppName: 'Maxus Pay',
   DownloadAPK: '/Home/DownloadAPK',
   recentTx: 'Retailer/api/data/_Recent_Transaction?topentry=',
   // baseWebUrl:'http://divyanshipay.co.in/',

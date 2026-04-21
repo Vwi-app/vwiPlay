@@ -107,7 +107,10 @@ console.log(action);
                         <FastImage
                         
                         // source={require('../../../../assets/images/cmsImg/CmsSlipQr.jpg')}
-                        source={{uri:IMAGE_BASE_URL+'CmsSlipQr.jpg'}}
+                        source={{
+                                priority:'high',
+                            
+                            uri:IMAGE_BASE_URL+'CmsSlipQr.jpg'}}
 
 
 

@@ -10,7 +10,7 @@
   "lint": "eslint .",
   "start": "react-native start",
   "test": "jest",
-    "install:apk": "adb install -r android/app/build/outputs/apk/release/app-release.apk",
+  "install:apk": "adb install -r android/app/build/outputs/apk/release/app-release.apk",
 
   "postinstall": "patch-package",
   "clean": "cd android && ./gradlew clean && cd ..",

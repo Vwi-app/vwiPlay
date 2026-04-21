@@ -37,16 +37,17 @@ android {
     // FIXED: Added signingConfigs block to use your keystore properties
 signingConfigs {
     release {
-        def storeFile = findProperty('MYAPP_UPLOAD_STORE_FILE')
-        def storePass = findProperty('MY_KEYSTORE_PASSWORD')
-        def keyAlias  = findProperty('MY_KEY_ALIAS')
-        def keyPass   = findProperty('MY_KEY_PASSWORD')
+        // We use 'mStoreFile' instead of 'storeFile' to avoid naming conflicts
+        def mStoreFile = findProperty('MYAPP_UPLOAD_STORE_FILE')
+        def mStorePass = findProperty('MY_KEYSTORE_PASSWORD')
+        def mKeyAlias  = findProperty('MY_KEY_ALIAS')
+        def mKeyPass   = findProperty('MY_KEY_PASSWORD')
 
-        if (storeFile && storePass && keyAlias && keyPass) {
-            storeFile file(storeFile)
-            storePassword storePass
-            keyAlias keyAlias
-            keyPassword keyPass
+        if (mStoreFile && mStorePass && mKeyAlias && mKeyPass) {
+            storeFile file(mStoreFile)
+            storePassword mStorePass
+            keyAlias mKeyAlias
+            keyPassword mKeyPass
         } else {
             println("⚠️ WARNING: Signing properties missing — unsigned build!")
         }

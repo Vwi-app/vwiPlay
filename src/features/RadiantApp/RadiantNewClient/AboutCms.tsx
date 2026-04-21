@@ -79,7 +79,10 @@ const AboutCms = () => {
                 // source={
                 //     require('../../../../assets/images/radiant.png')
                 // }
-source={{uri:IMAGE_BASE_URL+'radiant.png'}}
+source={{
+
+    
+    uri:IMAGE_BASE_URL+'radiant.png'}}
                     style={styles.imgstyle}
                     resizeMode="contain" />
                 <View style={styles.column}>

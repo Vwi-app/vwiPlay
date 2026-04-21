@@ -1,131 +1,151 @@
-import { Animated, Image, StyleSheet, Text, View } from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
-import { hScale, wScale } from '../../../utils/styles/dimensions'
-import * as Animatable from 'react-native-animatable';
-import { APP_URLS } from '../../../utils/network/urls';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+import { hScale, wScale } from '../../../utils/styles/dimensions';
+import FastImage from 'react-native-fast-image';
+import { APP_URLS, IMAGE_BASE_URL } from '../../../utils/network/urls';
 import useAxiosHook from '../../../utils/network/AxiosClient';
+
 const RadiantWellCome = () => {
-    const fullText = "Radiant Cash Management Services Limited";
-    const [displayedText, setDisplayedText] = useState('');
-    const scaleAnim = useRef(new Animated.Value(1)).current;
-    const [latestVersion, setLatestVersion] = useState('');
-    const { get } = useAxiosHook()
-    useEffect(() => {
-        const fetchVersion = async () => {
-            try {
-                const version = await get({ url: APP_URLS.current_version });
-                setLatestVersion(version.currentversion);
-            } catch (error) {
-                console.error('Version fetch error:', error);
-            }
-        };
-        fetchVersion();
-    }, []);
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            Animated.timing(scaleAnim, {
-                toValue: 1.5, // Zoom level
-                duration: 2000, // Animation duration
-                useNativeDriver: true,
-            }).start();
-        }, 0); // Delay before zoom starts
 
-        return () => clearTimeout(timer);
-    }, []);
-    useEffect(() => {
-        let index = 0;
-        const totalDuration = 500;
-        const intervalTime = totalDuration / fullText.length;
+  const fullText = "Radiant Cash Management Services Limited";
 
-        const interval = setInterval(() => {
-            setDisplayedText(prev => prev + fullText[index]);
-            index++;
-            if (index === fullText.length) clearInterval(interval);
-        }, intervalTime);
+  const [displayedText, setDisplayedText] = useState('');
+  const [latestVersion, setLatestVersion] = useState('');
 
-        return () => clearInterval(interval);
-    }, []);
+  const scaleAnim = useRef(new Animated.Value(0.8)).current;
+  const opacityAnim = useRef(new Animated.Value(0)).current;
 
+  const { get } = useAxiosHook();
 
-    const fontSizeAnim = useRef(new Animated.Value(20)).current; // Initial font size
+  // 🔥 Fetch version
+  useEffect(() => {
+    const fetchVersion = async () => {
+      try {
+        const version = await get({ url: APP_URLS.current_version });
+        setLatestVersion(version?.currentversion || '');
+      } catch (error) {
+        console.log('Version fetch error:', error);
+      }
+    };
+    fetchVersion();
+  }, []);
 
-    useEffect(() => {
-        Animated.timing(fontSizeAnim, {
-            toValue: 40, // Final font size
-            duration: 3000, // 1 second
-            useNativeDriver: false, // Font size can't use native driver
-        }).start();
-    }, []);
-    return (
-        <View style={styles.main}>
-            <View style={styles.container}>
-                <Animated.Image
-                    source={require('../../../../assets/images/radiant.png')}
-                    style={[styles.logo,
-                        // { transform: [{ scale: scaleAnim }] }
-                    ]}
-                    resizeMode="contain"
-                />
-                <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-                    {/* <Text style={styles.text}>{displayedText}</Text> */}
-                    <Animated.Text style={[styles.text, { fontSize: wScale(20), letterSpacing: 5 }]} >
-                        Welcome To
-                    </Animated.Text>
-                    <Animated.Text style={styles.text2} >
-                        {fullText}
-                    </Animated.Text>
-                </Animated.View>
+  // 🔥 Logo + Text Animation
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(scaleAnim, {
+        toValue: 1.2,
+        duration: 1500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(opacityAnim, {
+        toValue: 1,
+        duration: 1500,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
+  // 🔥 Typing Effect
+  useEffect(() => {
+    let index = 0;
+    const interval = setInterval(() => {
+      setDisplayedText((prev) => prev + fullText[index]);
+      index++;
+      if (index >= fullText.length) clearInterval(interval);
+    }, 30);
 
+    return () => clearInterval(interval);
+  }, []);
 
-            </View>
-            <View>
-            </View>
-            <Text style={styles.prevText}>
-                App Version : V{latestVersion}
-            </Text>
-        </View>
-    )
-}
+  return (
+    <View style={styles.main}>
+      <View style={styles.container}>
 
-export default RadiantWellCome
+        {/* 🔥 Logo with Animation */}
+        <Animated.View
+          style={{
+            transform: [{ scale: scaleAnim }],
+            opacity: opacityAnim,
+            alignItems: 'center',
+          }}
+        >
+          <FastImage
+            style={styles.logo}
+            source={{
+              uri: `${IMAGE_BASE_URL}radiant.png`,
+              priority: FastImage.priority.high,
+              cache: FastImage.cacheControl.immutable,
+            }}
+            resizeMode={FastImage.resizeMode.contain}
+          />
+        </Animated.View>
+
+        {/* 🔥 Text Section */}
+        <Animated.View
+          style={{
+            opacity: opacityAnim,
+            marginTop: hScale(20),
+          }}
+        >
+          <Text style={styles.text}>Welcome To</Text>
+
+          <Text style={styles.text2}>
+            {displayedText}
+          </Text>
+        </Animated.View>
+
+      </View>
+
+      {/* 🔥 Version */}
+      <Text style={styles.prevText}>
+        App Version : V{latestVersion || '1.0.0'}
+      </Text>
+
+    </View>
+  );
+};
+
+export default RadiantWellCome;
 
 const styles = StyleSheet.create({
+  main: {
+    flex: 1,
+    backgroundColor: '#fff',
+    justifyContent: 'space-between',
+  },
 
-    main: {
-        flex: 1,
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: wScale(10),
+  },
 
-    },
-    container: {
-        flex: 1,
-        paddingHorizontal: wScale(10),
-        justifyContent: 'center',
-    },
-    logo: {
-        height: wScale(120),
-        width: wScale(120),
-        resizeMode: 'contain',
-        alignSelf: 'center'
-    },
-    text: {
-        fontSize: wScale(12),
-        fontWeight: 'bold',
-        color: '#000',
-        marginTop: hScale(30),
-        textAlign: 'center'
-    },
-    text2: {
-        fontSize: wScale(12),
-        fontWeight: 'bold',
-        color: '#000',
-        marginTop: hScale(0),
-        textAlign: 'center'
-    },
-    prevText: {
-        fontSize: wScale(15),
-        color: '#000',
-        marginBottom: hScale(20),
-        textAlign:'center'
-    },
+  logo: {
+    height: wScale(120),
+    width: wScale(120),
+  },
 
-})
+  text: {
+    fontSize: wScale(16),
+    fontWeight: 'bold',
+    color: '#000',
+    textAlign: 'center',
+    letterSpacing: 2,
+  },
+
+  text2: {
+    fontSize: wScale(14),
+    fontWeight: '600',
+    color: '#000',
+    textAlign: 'center',
+    marginTop: hScale(5),
+  },
+
+  prevText: {
+    fontSize: wScale(13),
+    color: '#555',
+    textAlign: 'center',
+    marginBottom: hScale(20),
+  },
+});

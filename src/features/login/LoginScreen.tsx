@@ -214,7 +214,7 @@ const LoginScreen = () => {
         }
         await checkNotificationPermission()
       } catch (error) {
-        Alert.alert('Error', 'There was an issue fetching the data. Please try again.');
+        Alert.alert('Error', error.message || 'An error occurred while initializing the app. Please try again.');
       } finally {
         setLoading(false);
       }
