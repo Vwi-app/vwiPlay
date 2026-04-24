@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useEffect, useState } from 'react';
 import {
     StyleSheet,
@@ -28,7 +27,6 @@ import { APP_URLS } from '../../../utils/network/urls';
 import DynamicButton from '../../drawer/button/DynamicButton';
 import { Image } from 'react-native-compressor';
 import { useNavigation } from '@react-navigation/native';
-import { check, PERMISSIONS, RESULTS, openSettings, request, requestMultiple } from 'react-native-permissions';
 
 interface DocumentItem {
     id: string;
@@ -201,58 +199,47 @@ const DownloadDocRadiant = () => {
     };
 
 
-const requestPermissions = async () => {
-  if (Platform.OS !== 'android') return true;
+    const requestPermissions = async () => {
+        if (Platform.OS !== 'android') return true;
 
-  try {
-    const apiLevel = parseInt(Platform.Version.toString(), 10);
+        try {
+            const apiLevel = parseInt(Platform.Version.toString(), 10);
+            let permissions: string[] = [
+                PermissionsAndroid.PERMISSIONS.CAMERA,
+            ];
 
-    // ✅ Android 13+ pe sirf CAMERA chahiye
-    // launchImageLibrary Photo Picker use karta hai — koi permission nahi chahiye
-    if (apiLevel >= 33) {
-      const status = await check(PERMISSIONS.ANDROID.CAMERA);
+            if (apiLevel >= 33) {
+                // Android 13+
+                permissions.push(
+                    PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+                    PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
+                );
+            } else {
+                permissions.push(
+                    PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+                    PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+                );
+            }
 
-      if (status === RESULTS.BLOCKED) {
-        Alert.alert(
-          'Permission Required',
-          'Please allow camera access from settings',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Open Settings', onPress: () => openSettings().catch(() => {}) },
-          ]
-        );
-        return false;
-      }
+            // Filter out any undefined/null permissions
+            permissions = permissions.filter(Boolean);
 
-      if (status !== RESULTS.GRANTED) {
-        const result = await request(PERMISSIONS.ANDROID.CAMERA);
-        return result === RESULTS.GRANTED;
-      }
+            const result = await PermissionsAndroid.requestMultiple(permissions);
 
-      return true;
-    }
+            const denied = Object.values(result).some(
+                status => status !== PermissionsAndroid.RESULTS.GRANTED
+            );
 
-    // ✅ Android 12 aur below
-    const results = await requestMultiple([
-      PERMISSIONS.ANDROID.CAMERA,
-      PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE,
-    ]);
+            if (denied) {
+                ToastAndroid.show('Some permissions were denied', ToastAndroid.SHORT);
+            }
 
-    const denied = Object.values(results).some(
-      status => status !== RESULTS.GRANTED
-    );
-
-    if (denied) {
-      ToastAndroid.show('Some permissions were denied', ToastAndroid.SHORT);
-    }
-
-    return !denied;
-
-  } catch (err) {
-    console.error('Permission error:', err);
-    return false;
-  }
-};
+            return !denied;
+        } catch (err) {
+            console.error('Permission error:', err);
+            return false;
+        }
+    };
 
 
 
@@ -598,7 +585,9 @@ const requestPermissions = async () => {
                         navigation.navigate('DashboardScreen');
                     }}
                 />
-                <Text style={[styles.toptxt, { backgroundColor: colorConfig.secondaryColor }]}>{translate("key_easilydow_174")}</Text>
+                <Text style={[styles.toptxt, { backgroundColor: colorConfig.secondaryColor }]}>
+                    Easily download your PDF files using the button, then upload and share them with others
+                </Text>
                 <View style={styles.container}>
 
                     <FlashList
@@ -673,7 +662,9 @@ const requestPermissions = async () => {
                                             />
                                         ) : (
                                             <View style={styles.imageButtonContent}>
-                                                <Text style={[styles.buttonText, { color: colorConfig.labelColor }]}>{translate("Upload_Doc")}</Text>
+                                                <Text style={[styles.buttonText, { color: colorConfig.labelColor }]}>
+                                                    Upload Doc
+                                                </Text>
 
 
                                             </View>

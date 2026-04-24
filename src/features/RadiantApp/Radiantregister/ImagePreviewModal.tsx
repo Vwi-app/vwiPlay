@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React from 'react';
 import { Modal, TouchableWithoutFeedback, View, Text, TouchableOpacity, StyleSheet, } from 'react-native';
 import ImageViewer from 'react-native-image-zoom-viewer';
@@ -46,7 +45,7 @@ const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({ visible, imageUri
                     onPress={reUpload}
                   >
                     <RefreshSvg size={'20'} />
-                    <Text style={styles.closeButtonText}>{translate("Image_ReUpload")}</Text>
+                    <Text style={styles.closeButtonText}>Image Re-Upload</Text>
                   </TouchableOpacity>
 
                 }

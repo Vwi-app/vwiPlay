@@ -1,15 +1,33 @@
 import { translate } from "../../../utils/languageUtils/I18n";
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, Text, View, Image, BackHandler } from 'react-native';
 import React from 'react';
 import LottieView from 'lottie-react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import TeamReviewSvg from '../../drawer/svgimgcomponents/IMPSsvg copy';
 import AppBarSecond from '../../drawer/headerAppbar/AppBarSecond';
+import { useNavigation } from "../../../utils/navigation/NavigationService";
+import { useFocusEffect } from "@react-navigation/native";
 
 const CheckPendingForm = () => {
+
+     const navigation = useNavigation();
+
+    // ✅ Hardware back button override
+    useFocusEffect(
+        React.useCallback(() => {
+            const onBackPress = () => {
+                navigation.navigate('DashboardScreen');
+                return true; // default back behaviour block karo
+            };
+
+            BackHandler.addEventListener('hardwareBackPress', onBackPress);
+            return () => BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+        }, [navigation])
+    );
+
     return (
         <View style={{ flex: 1 }} >
-            <AppBarSecond />
+            <AppBarSecond title={undefined} />
             <View style={styles.container}>
                 {/* ✅ Success Animation */}
                 <LottieView

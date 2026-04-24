@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text,Image } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { wScale } from "../../../utils/styles/dimensions";
+import FastImage from "react-native-fast-image";
 
 const Phonepesvg = ({ size = wScale(40) }) => {
     const searchicon = `
@@ -14,8 +15,11 @@ const Phonepesvg = ({ size = wScale(40) }) => {
     return (
         <View>
 
-<Image
-  source={{ uri: 'https://img.icons8.com/3d-fluency/94/paytm.png' }}
+<FastImage
+  source={{ 
+    priority: FastImage.priority.normal,
+    cache: FastImage.cacheControl.immutable,
+    uri: 'https://img.icons8.com/3d-fluency/94/paytm.png' }}
   style={{ width: size, height: size }}
   resizeMode="contain"
 />

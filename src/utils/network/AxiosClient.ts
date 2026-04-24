@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { reset, setAuthToken, setRefreshToken, setUserId } from '../../reduxUtils/store/userInfoSlice';
 import { APP_URLS } from './urls';
 import { encrypt } from '../encryptionUtils';
+import { Alert } from 'react-native';
 
 const useAxiosHook = () => {
   const { authToken = '', refreshToken, IsDealer } = useSelector(
@@ -21,7 +22,7 @@ const useAxiosHook = () => {
   const axiosInstance = useMemo(
     () =>
       axios.create({
-        baseURL: 'http://native.stdigipe.in/',
+        baseURL: 'http://native.ssvcms.in/',
         //  baseURL: 'http://native.skeshari.in/',
       }),
     [],
@@ -50,7 +51,9 @@ const useAxiosHook = () => {
         const response = await axiosInstance.post(url, data, config);
         return response.data;
       } catch (e) {
-        return e;
+
+      // Alert.alert("API ERROR:", e?.response?.data || e?.message);
+      throw e;
       }
     },
     [axiosInstance],

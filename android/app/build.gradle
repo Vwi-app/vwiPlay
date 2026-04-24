@@ -18,75 +18,68 @@ android {
         applicationId "com.maxuspayy"
         minSdk 24
         targetSdk 35
-        versionCode 4
-        versionName "0.0.4"
+        versionCode 1
+        versionName "0.0.1"
         multiDexEnabled true
-
-        // FIXED: Removed strict abiFilters ("arm64-v8a") from here.
-        // We are letting gradle.properties handle 'reactNativeArchitectures' so it works on Emulators too.
 
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                cppFlags "-Wl,-z,max-page-size=16384"
+            }
+        }
+
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+        }
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    signingConfigs {
+        release {
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MY_KEYSTORE_PASSWORD
+                keyAlias MY_KEY_ALIAS
+                keyPassword MY_KEY_PASSWORD
             }
         }
     }
- buildFeatures {
-        viewBinding true  // ✅ Yeh add karo
-    }
-    // FIXED: Added signingConfigs block to use your keystore properties
-signingConfigs {
-    release {
-        // We use 'mStoreFile' instead of 'storeFile' to avoid naming conflicts
-        def mStoreFile = findProperty('MYAPP_UPLOAD_STORE_FILE')
-        def mStorePass = findProperty('MY_KEYSTORE_PASSWORD')
-        def mKeyAlias  = findProperty('MY_KEY_ALIAS')
-        def mKeyPass   = findProperty('MY_KEY_PASSWORD')
 
-        if (mStoreFile && mStorePass && mKeyAlias && mKeyPass) {
-            storeFile file(mStoreFile)
-            storePassword mStorePass
-            keyAlias mKeyAlias
-            keyPassword mKeyPass
-        } else {
-            println("⚠️ WARNING: Signing properties missing — unsigned build!")
-        }
-    }
-}
-// signingConfigs {
-//     release {
-//         storeFile file(MYAPP_UPLOAD_STORE_FILE)
-//         storePassword MY_KEYSTORE_PASSWORD
-//         keyAlias MY_KEY_ALIAS
-//         keyPassword MY_KEY_PASSWORD
-//     }
-// }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // FIXED: Applied the release signing config so the APK is signed
             signingConfig signingConfigs.release
-
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
 
+    // ✅ android block ke ANDAR hai ab
     packagingOptions {
         jniLibs {
-            // FIXED: Changed to true to bypass strict Android 15 16KB alignment checks for external SDKs
             useLegacyPackaging = true
-            pickFirsts += ['**/libc++_shared.so', '**/libfbjni.so']
+            pickFirsts += [
+                '**/libc++_shared.so',
+                '**/libfbjni.so',
+                '**/libjsi.so',
+                '**/libreanimated.so',
+                '**/libworklets.so'
+            ]
         }
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
             excludes += 'META-INF/*.kotlin_module'
         }
     }
-}
+
+} // ✅ android block end
 
 configurations.all {
     resolutionStrategy {
@@ -100,6 +93,7 @@ dependencies {
     implementation("com.facebook.react:react-android")
     implementation("com.facebook.react:hermes-android")
     implementation "androidx.multidex:multidex:2.0.1"
+    implementation("androidx.activity:activity-ktx:1.9.0")
 
     // CredoPay & Local AARs
     implementation files('libs/pspwDmt.aar')
@@ -116,11 +110,14 @@ dependencies {
         exclude group: 'org.json', module: 'json'
     }
 
-    // ALL AUTOLINKED LIBRARIES
     implementation project(':react-native-ota-hot-update')
     implementation project(':lottie-react-native')
-     implementation project(':react-native-fast-image')
+    implementation project(':react-native-fast-image')
+
+    // ALL AUTOLINKED LIBRARIES
     implementation project(':payu-core-pg-react')
+    // implementation project(':formik')
+
     implementation project(':payu-custom-browser-react')
     implementation project(':payu-upi-react')
     implementation project(':react-native-aes-crypto')

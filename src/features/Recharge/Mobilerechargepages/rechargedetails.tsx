@@ -85,7 +85,7 @@ onReceiveNotification2(mockNotification);
         quality: 0.7,
       });
       await Share.open({
-        message: `key_hiiams_47 ${APP_URLS.AppName} App.`,
+        message: translate(`key_hiiams_47 ${APP_URLS.AppName} App.`),
         url: uri,
       });
     } catch (e) {

@@ -7,12 +7,13 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../reduxUtils/store';
 import { hScale, wScale } from '../../../utils/styles/dimensions';
 import useAxiosHook from '../../../utils/network/AxiosClient';
-import { APP_URLS, IMAGE_BASE_URL } from '../../../utils/network/urls';
+import { APP_URLS } from '../../../utils/network/urls';
 import { decryptData } from '../../../utils/encryptionUtils';
 import { useFocusEffect } from '@react-navigation/native';
 import ShowLoaderBtn from '../../../components/ShowLoaderBtn';
 import { useDispatch } from 'react-redux';
 import { setCmsAddMFrom } from '../../../reduxUtils/store/userInfoSlice';
+import { getImageSource2 } from "../../../utils/network/NetWorkImages";
 
 export default function CmsQrAddMoney() {
   const navigation = useNavigation();
@@ -89,7 +90,7 @@ export default function CmsQrAddMoney() {
   };
 
   return (
-    <ImageBackground source={{ uri : IMAGE_BASE_URL +'CmsAddMoneyBg.jpeg'}}
+    <ImageBackground source={getImageSource2('CmsAddMoneyBg.jpeg')}
       imageStyle={styles.borderRadius}
     >
       <View

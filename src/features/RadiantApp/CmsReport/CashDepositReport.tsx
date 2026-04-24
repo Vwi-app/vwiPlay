@@ -90,7 +90,7 @@ const CashDepositReport = () => {
     const onShare = useCallback(async () => {
         try {
             await Share.open({
-                message: `key_hiiams_47 ${APP_URLS.AppName} App.`,
+                message: translate(`key_hiiams_47 ${APP_URLS.AppName} App.`),
                 url: selectedImageUri,
             });
         } catch (e) {
@@ -205,7 +205,7 @@ const CashDepositReport = () => {
                                 onPress={async () => {
                                     try {
                                         await Share.open({
-                                            message: `key_hiiams_47 ${APP_URLS.AppName} App.`,
+                                            message: translate(`key_hiiams_47 ${APP_URLS.AppName} App.`),
                                             url: item.DepositeSlip,
                                         });
                                     } catch (e) {

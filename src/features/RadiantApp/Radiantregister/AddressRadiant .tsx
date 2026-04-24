@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import { View, StyleSheet, ScrollView, TouchableOpacity, Text, ToastAndroid } from "react-native";
 import { hScale, wScale } from "../../../utils/styles/dimensions";
@@ -16,7 +15,6 @@ import { APP_URLS } from "../../../utils/network/urls";
 import useAxiosHook from "../../../utils/network/AxiosClient";
 import ShowLoader from "../../../components/ShowLoder";
 import { ActivityIndicator } from "react-native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 const AddressRadiant = () => {
   const { colorConfig } = useSelector((state: RootState) => state.userInfo);
@@ -190,193 +188,169 @@ useEffect(() => {
   ]);
 
 
-return (
-  <View style={styles.main}>
-    <KeyboardAwareScrollView
-      enableOnAndroid={true}
-      extraScrollHeight={100}
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.container}>
-        {/* CURRENT ADDRESS */}
-        <FlotingInput
-          label={'Current Address'}
-          onChangeTextCallback={setCurrentAddress}
-          value={currentAddress}
-        />
-        
-        {/* LANDMARK */}
-        <FlotingInput
-          label={'Landmark'}
-          onChangeTextCallback={setLandmark}
-          value={landmark}
-        />
-
-        {/* CITY & STATE */}
-        <FlotingInput
-          label={'City'}
-          onChangeTextCallback={(text) => { setCity(text.replace(/[^a-zA-Z]/g, '')) }}
-          value={city}
-        />
-        <FlotingInput
-          label={'State'}
-          onChangeTextCallback={(text) => { setState(text.replace(/[^a-zA-Z\s]/g, '')) }}
-          value={state}
-        />
-
-        {/* POSTCODE */}
-        <FlotingInput
-          label={'Postcode'}
-          onChangeTextCallback={(text) => {
-            setPostcode(text.replace(/[^0-9]/g, ""))
-          }}
-          value={postcode.toString()}
-          keyboardType="number-pad"
-          maxLength={6}
-        />
-
-        {/* POLICE STATION & POST OFFICE */}
-        <FlotingInput
-          label={'Police Station Name'}
-          onChangeTextCallback={(text) => { setPoliceStation(text.replace(/[^a-zA-Z\s]/g, '')) }}
-          value={policeStation}
-        />
-        <FlotingInput
-          label={'Post Office'}
-          onChangeTextCallback={(text) => { setPostOffice(text.replace(/[^a-zA-Z]/g, '')) }}
-          value={postOffice}
-        />
-
-        {/* RESIDENCE TYPE SELECTION */}
-        <View style={{ position: 'relative' }}>
+  return (
+    <View style={styles.main}>
+      <ScrollView>
+        <View style={styles.container}>
           <FlotingInput
-            label={'Residence Type'}
-            value={residence}
-            editable={false}
+            label={'Current Address'}
+            onChangeTextCallback={setCurrentAddress}
+            value={currentAddress}
           />
-          <View style={[styles.righticon2, { flexDirection: 'row', alignItems: 'center' }]}>
-            <TouchableOpacity
-              onPress={() => {
-                setIsOwn(!isown);
-                setIsRented(false);
-                setResidence(isown ? '' : 'Own');
-              }}
-              style={[styles.deviceItem, { marginRight: wScale(20) }]}
-            >
-              <View style={[
-                styles.languageEmojiContainer,
-                { backgroundColor: color1 },
-                isown && { backgroundColor: colorConfig.secondaryColor },
-              ]}>
-                {isown && <CheckSvg />}
-              </View>
-              <Text style={styles.deviceItemText}>{translate("Own")}</Text>
-            </TouchableOpacity>
+          <FlotingInput
+            label={'Landmark'}
+            onChangeTextCallback={setLandmark}
+            value={landmark}
+          />
+          <FlotingInput
+            label={'City'}
+            onChangeTextCallback={(text) => { setCity(text.replace(/[^a-zA-Z]/g, '')) }}
+            value={city}
+          />
+          <FlotingInput
+            label={'State'}
+            onChangeTextCallback={(text) => { setState(text.replace(/[^a-zA-Z\s]/g, '')) }}
+            value={state}
+          />
+          <FlotingInput
+            label={'Postcode'}
+            onChangeTextCallback={(text) => {
+              setPostcode(text.replace(/[^0-9]/g, ""))
+            }}
+            value={postcode.toString()}
+            keyboardType="number-pad"
+            maxLength={6}
+          />
+          <FlotingInput
+            label={'Police Station Name'}
+            onChangeTextCallback={(text) => { setPoliceStation(text.replace(/[^a-zA-Z\s]/g, '')) }}
+            value={policeStation}
+          />
+          <FlotingInput
+            label={'Post Office'}
+            onChangeTextCallback={(text) => { setPostOffice(text.replace(/[^a-zA-Z]/g, '')) }}
+            value={postOffice}
+          />
+          <View>
+            <FlotingInput
+              label={'Residence Type'}
+              value={residence}
+              editable={false}
+            />
+            <View style={[styles.righticon2]}>
+              <TouchableOpacity
+                onPress={() => {
+                  setIsOwn(!isown);
+                  setIsRented(false);
+                  setResidence(isown ? '' : 'Own');
+                }}
+                style={[styles.deviceItem, { marginRight: wScale(30) }]}
+              >
+                <View
+                  style={[
+                    styles.languageEmojiContainer,
+                    { backgroundColor: color1 },
+                    isown && { backgroundColor: colorConfig.secondaryColor },
+                  ]}
+                >
+                  {isown && <CheckSvg />}
+                </View>
+                <Text style={styles.deviceItemText}>Own</Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              onPress={() => {
-                setIsRented(!isrented);
-                setIsOwn(false);
-                setResidence(isrented ? '' : 'Rented');
-              }}
-              style={styles.deviceItem}
-            >
-              <View style={[
-                styles.languageEmojiContainer,
-                { backgroundColor: color1 },
-                isrented && { backgroundColor: colorConfig.secondaryColor },
-              ]}>
-                {isrented && <CheckSvg />}
-              </View>
-              <Text style={styles.deviceItemText}>{translate("Rented")}</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setIsRented(!isrented);
+                  setIsOwn(false);
+                  setResidence(isrented ? '' : 'Rented'); // Toggle residence value
+                }}
+                style={styles.deviceItem}
+              >
+                <View
+                  style={[
+                    styles.languageEmojiContainer,
+                    { backgroundColor: color1 },
+                    isrented && { backgroundColor: colorConfig.secondaryColor },
+                  ]}
+                >
+                  {isrented && <CheckSvg />}
+                </View>
+                <Text style={styles.deviceItemText}>Rented</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-
-        {/* STAYING SINCE (CALENDAR) */}
-        <TouchableOpacity onPress={() => setIsCalendarVisible(true)}>
-          <View pointerEvents="none">
+          <TouchableOpacity onPress={() => setIsCalendarVisible(true)}>
             <FlotingInput
               label={'Staying Since'}
               value={selectedDate}
               editable={false}
             />
-          </View>
-          <View style={styles.righticon2}>
-            <Calendarsvg />
-          </View>
-        </TouchableOpacity>
-
-        {/* PERMANENT ADDRESS */}
-        <View>
-          <FlotingInput
-            label={'Permanent Address'}
-            onChangeTextCallback={setPermanentAddress}
-            value={permanentAddress}
-          />
-          <TouchableOpacity style={styles.righticon2} onPress={handlesame}>
-            <View style={[
-              styles.languageEmojiContainer,
-              { backgroundColor: color1 },
-              samevalu && { backgroundColor: colorConfig.secondaryColor },
-            ]}>
-              {samevalu && <CheckSvg />}
+            <View style={styles.righticon2}>
+              <Calendarsvg />
             </View>
           </TouchableOpacity>
-        </View>
+          <View>
+            <FlotingInput
+              label={'Permanent Address'}
+              onChangeTextCallback={setPermanentAddress}
+              value={permanentAddress}
+            />
 
-        {/* PERMANENT PIN CODE */}
-        <View>
+            <TouchableOpacity style={styles.righticon2} onPress={handlesame}>
+              <View
+                style={[
+                  styles.languageEmojiContainer,
+                  { backgroundColor: color1 },
+                  samevalu && { backgroundColor: colorConfig.secondaryColor },
+                ]}
+              >
+                {samevalu && <CheckSvg />}
+              </View>
+            </TouchableOpacity>
+          </View>
+
+
+          <View>
+            <FlotingInput
+              label={'Permanent Pin Code'}
+              onChangeTextCallback={setPinCode}
+              value={pinCode.toString()}
+            />
+
+            <TouchableOpacity style={styles.righticon2} onPress={handlesame}>
+              <View
+                style={[
+                  styles.languageEmojiContainer,
+                  { backgroundColor: color1 },
+                  samevalu && { backgroundColor: colorConfig.secondaryColor },
+                ]}
+              >
+                {samevalu && <CheckSvg />}
+              </View>
+            </TouchableOpacity>
+          </View>
           <FlotingInput
-            label={'Permanent Pin Code'}
-            onChangeTextCallback={setPinCode}
-            value={pinCode.toString()}
-            keyboardType="number-pad"
-            maxLength={6}
+            label={'Educational Qualification'}
+            onChangeTextCallback={setEducation}
+            value={education}
           />
-          <TouchableOpacity style={styles.righticon2} onPress={handlesame}>
-            <View style={[
-              styles.languageEmojiContainer,
-              { backgroundColor: color1 },
-              samevalu && { backgroundColor: colorConfig.secondaryColor },
-            ]}>
-              {samevalu && <CheckSvg />}
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        {/* EDUCATION */}
-        <FlotingInput
-          label={'Educational Qualification'}
-          onChangeTextCallback={setEducation}
-          value={education}
-        />
-
-        {/* SUBMIT BUTTON */}
-        <View style={{ marginVertical: 20 }}>
           <DynamicButton
-            title={isLoading2 ? <ActivityIndicator size={'small'} color={colorConfig.labelColor} /> : 'Submit'}
+            title={isLoading2 ? <ActivityIndicator size={'large'} color={colorConfig.labelColor} /> : 'Submit'}
             onPress={CandiantForm}
           />
+          <BottomSheet
+            onBackdropPress={() => setIsCalendarVisible(false)}
+            isVisible={iscalendarVisible}
+          >
+            <View style={styles.bottomSheetContainer}>
+              <CustomCalendar onDateSelected={handleDateSelected} />
+            </View>
+          </BottomSheet>
         </View>
-      </View>
-    </KeyboardAwareScrollView>
-
-    {/* CALENDAR BOTTOMSHEET */}
-    <BottomSheet 
-      animationType="none"
-      onBackdropPress={() => setIsCalendarVisible(false)}
-      isVisible={iscalendarVisible}
-    >
-      <View style={styles.bottomSheetContainer}>
-        <CustomCalendar onDateSelected={handleDateSelected} />
-      </View>
-    </BottomSheet>
-
-    {isLoading && <ShowLoader />}
-  </View>
-);
+        {isLoading && <ShowLoader />}
+      </ScrollView>
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

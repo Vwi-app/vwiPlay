@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSelector, useDispatch } from 'react-redux';
 
 import RadiantTransactionScreen from './RadiantTransactionScreen';
@@ -14,83 +13,147 @@ import DownloadDocRadiant from './Radiantregister/DownloadDocRadiant';
 import useAxiosHook from '../../utils/network/AxiosClient';
 import { APP_URLS } from '../../utils/network/urls';
 import { RootState } from '../../reduxUtils/store';
-import { clearEntryScreen, setRceID, setRctype, } from '../../reduxUtils/store/userInfoSlice';
-import CmsPayoutStructure from './RadiantNewClient/CmsPayoutStructure';
-import SelfieScreen from './selfiescreen';
-import ImgPendingcms from './RadiantNewClient/ImgPendingcms';
-import AddMoneyPayResponse from '../../components/AddMoneyPayResponse';
-import CrePayout from './CmsSalarySheet/CrePayout';
-import PickupSalaryCalendar from './CmsSalarySheet/PickupSalaryCalendar';
-import CmsShowPayoutStructure from './RadiantNewClient/CmsShowPayoutStructure';
-import CmsPrePay from './RadiantTrxn/CmsPrePay';
-import TestingScreen from '../../AN';
+import {
+  clearEntryScreen,
+  setRceID,
+  setRctype,
+} from '../../reduxUtils/store/userInfoSlice';
 
 const CmsScreen = () => {
-  const { rceIdStatus, } = useSelector((state: RootState) => state.userInfo);
+  const { rceIdStatus } = useSelector((state: RootState) => state.userInfo);
 
   const [status, setStatus] = useState<boolean | null>(null);
   const [status2, setStatus2] = useState<string | null>(null);
   const [checkInfo, setCheckInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [imageStatus, setImageStatus] = useState('');
+  const [isFinalPending, setIsFinalPending] = useState(false);
+
   const { post } = useAxiosHook();
   const dispatch = useDispatch();
 
-// return <TestingScreen/>
-
-
   useEffect(() => {
     const loadStatus = async () => {
+      console.log('🚀 loadStatus START');
+
       setLoading(true);
-      dispatch(clearEntryScreen(null))
+      dispatch(clearEntryScreen(null));
+
       try {
-        // API 1
+        // =======================
+        // 🔹 API 1: FinalFormSubmit
+        // =======================
+        console.log('📡 Calling API: FinalFormSubmit');
+
+        const finalRes = await post({
+          url: 'api/Radiant/FinalFormSubmit',
+        });
+
+        
+        console.log(
+          '✅ FinalFormSubmit RESPONSE:',
+          JSON.stringify(finalRes, null, 2)
+        );
+
+        // if (finalRes?.Status === 'Pending') {
+        //   console.log('⚠️ FinalFormSubmit = Pending');
+
+        //   setIsFinalPending(true);
+        //   setLoading(false);
+        //   return;
+        // }
+
+        // =======================
+        // 🔹 API 2: RCEID
+        // =======================
+        console.log('📡 Calling API: RCEID');
+
         const res1 = await post({ url: APP_URLS.RCEID });
+
+        console.log(
+          '✅ RCEID RESPONSE:',
+          JSON.stringify(res1, null, 2)
+        );
+
         const s1 = res1?.Content?.ADDINFO?.sts ?? null;
         const t1 = res1?.Content?.ADDINFO?.Type ?? null;
         const rceID = res1?.Content?.ADDINFO?.CEID ?? null;
 
-        const t3 = res1?.Content?.ADDINFO?.ImageStatus ?? null;
-        console.log(res1, '===');
+        console.log('📊 Parsed:', { s1, t1, rceID });
 
         setStatus(s1);
         dispatch(setRctype(t1));
-        dispatch(setRceID(rceID))
-        setImageStatus(t3)
+        dispatch(setRceID(rceID));
+
+        // =======================
+        // 🔹 API 3: Interest Check
+        // =======================
         if (s1 === false) {
-          const res2 = await post({ url: APP_URLS.RadiantCEIntersetCheck });
+          console.log('📡 Calling API: RadiantCEIntersetCheck');
+
+          const res2 = await post({
+            url: APP_URLS.RadiantCEIntersetCheck,
+          });
+
+          console.log(
+            '✅ InterestCheck RESPONSE:',
+            JSON.stringify(res2, null, 2)
+          );
+
           const s2 = res2?.Content?.ADDINFO?.sts ?? null;
           setStatus2(s2);
 
+          console.log('📊 status2:', s2);
+
+          // =======================
+          // 🔹 API 4: CheckPendingForm
+          // =======================
           if (s2 === 'Success' || s2 === 'DocVerification') {
-            const res3 = await post({ url: APP_URLS.CheckPendingForm });
-            setCheckInfo(res3?.status ?? null);
+            console.log('📡 Calling API: CheckPendingForm');
+
+            const res3 = await post({
+              url: APP_URLS.CheckPendingForm,
+            });
+
+            console.log(
+              '✅ CheckPendingForm RESPONSE:',
+              JSON.stringify(res3, null, 2)
+            );
+
+            const checkStatus = res3?.status ?? null;
+            setCheckInfo(checkStatus);
+
+            console.log('📊 checkInfo:', checkStatus);
           }
         }
-
       } catch (error) {
-        console.error('Error:', error);
+        console.error('❌ ERROR:', error);
       }
 
+      console.log('🏁 loadStatus END');
       setLoading(false);
     };
 
     loadStatus();
   }, [dispatch]);
 
+  // =======================
+  // 🔥 RENDER CONTROL
+  // =======================
+
+  // 👉 Final Pending (Highest Priority)
+  if (isFinalPending) {
+    return <CheckPendingForm />;
+  }
+
+  // 👉 Loading State
   if (loading || status === null || (status === false && status2 === null)) {
     return <RadiantWellCome />;
   }
 
+  // =======================
+  // 🔹 Main Screen Logic
+  // =======================
   const renderScreen = () => {
-
-    // if (imageStatus == 'NEW') {
-    //   return <SelfieScreen />
-
-    // }
-    // if (imageStatus == 'Pending') {
-    //   return <ImgPendingcms />
-    // }
     if (status === true) {
       return <RadiantTransactionScreen />;
     }
@@ -120,17 +183,16 @@ const CmsScreen = () => {
     return <RadiantWellCome />;
   };
 
-  return <View style={styles.container}>
-    {renderScreen()}
-    {/* <CrePayout/> */}
-    {/* <PickupSalaryCalendar/> */}
-    {/* <AddMoneyPayResponse /> */}
-  </View>;
+  return <View style={styles.container}>{
+    
+    renderScreen()
+    // <RadiantStep />
+        }</View>;
 };
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
+    flex: 1,
     backgroundColor: '#f5f5f5',
   },
 });

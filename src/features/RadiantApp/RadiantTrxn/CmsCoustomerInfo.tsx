@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, Alert } from 'react-native';
 import AppBarSecond from '../../drawer/headerAppbar/AppBarSecond';
@@ -21,13 +20,12 @@ import NoDatafound from '../../drawer/svgimgcomponents/Nodatafound';
 import { ToastAndroid } from 'react-native';
 import ClosseModalSvg from '../../drawer/svgimgcomponents/ClosseModal';
 import OTPModal from '../../dashboard/components/OTPModal';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const CmsCoustomerInfo = ({ route, navigation }) => {
     const { item, setAmount = null, setRAmount = null, } = route.params;
     console.log(item, 'itteemmm');
     const [item1, setItem1] = useState(item)
-    const { colorConfig, isPartial} = useSelector((state: RootState) => state.userInfo);
+    const { colorConfig, } = useSelector((state: RootState) => state.userInfo);
     const [modalVisible, setModalVisible] = useState(false);
     const [updatedTill, setUpdatedTill] = useState('');
     const [contactName, setContactName] = useState('');
@@ -50,7 +48,6 @@ const CmsCoustomerInfo = ({ route, navigation }) => {
         'Support Executive',
     ];
 
-console.log(isPartial,':"🟰🟰isPartial');
 
     // useEffect(() => {
     //     if (typeof setAmount === 'function') {
@@ -61,136 +58,40 @@ console.log(isPartial,':"🟰🟰isPartial');
     //         setRAmount('');
     //     }
     // })
-//     const Insert = async () => {
+    const Insert = async () => {
+        if (!contactName || !contactNo || !email || !designation) {
+            Alert.alert("⚠ Missing Fields", "Please fill Name, Mobile, and Email before submitting.");
+            return;
+        }
 
-
-//         setisLoading(true);
-
-//         if (!contactName) {
-//             ToastAndroid.show("⚠ Name is required.", ToastAndroid.SHORT);
-//             setisLoading(false);
-//             return;
-//         }
-
-//         const mobilePattern = /^[0-9]{10}$/;
-//         if (!mobilePattern.test(contactNo)) {
-//             ToastAndroid.show("⚠ Invalid Mobile Number. Please enter a valid 10-digit mobile number.", ToastAndroid.SHORT);
-//             setisLoading(false);
-//             return;
-//         }
-
-//         // Validate Email: Ensure it's a valid Gmail format
-// const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;  
-//       if (!emailPattern.test(email)) {
-//             ToastAndroid.show("⚠ Invalid Email. Please enter a valid Gmail address.", ToastAndroid.SHORT);
-//             setisLoading(false);
-//             return;
-//         }
-
-//         // Validate Designation (Check if it's not empty)
-//         if (!designation) {
-//             ToastAndroid.show("⚠ Designation is required.", ToastAndroid.SHORT);
-//             setisLoading(false);
-//             return;
-//         }
-
-//         try {
-//             const res = await post({
-//                 url: `${APP_URLS.InsertRadiantClientInformation_BYShopid}Name=${contactName}&Mobile=${contactNo}&Email=${email}&Designation=${designation}&Shopid=${item.ShopId}`,
-//             });
-
-//             const status = res?.Content?.ADDINFO?.status;
-//             console.log("Insert response:", status,res);
-
-//             // 🔥 Toast me status print karo
-//             if (status) {
-//                 ToastAndroid.show(status, ToastAndroid.SHORT);
-//             }
-
-//             if (status?.toLowerCase() === "insert done") {
-//                 fetchData();
-//             }
-
-//             setModalVisible(false);
-//             setContactName('');
-//             setEmail('');
-//             setContactNo('');
-//             setDesignation('');
-
-//         } catch (error) {
-//             console.error("Insert failed:", error);
-//             ToastAndroid.show("Error occurred!", ToastAndroid.SHORT);
-//         } finally {
-//             setisLoading(false);
-//         }
-//     };
-
-const Insert = async () => {
         setisLoading(true);
 
-        // ✅ Name validation
-        if (!contactName?.trim()) {
-            ToastAndroid.show("⚠ Name is required.", ToastAndroid.SHORT);
-            setisLoading(false);
-            return;
-        }
-
-        // ✅ Mobile validation (10 digits only)
-        const mobilePattern = /^[0-9]{10}$/;
-        if (!mobilePattern.test(contactNo)) {
-            ToastAndroid.show("⚠ Invalid Mobile Number. Please enter a valid 10-digit mobile number.", ToastAndroid.SHORT);
-            setisLoading(false);
-            return;
-        }
-
-        // ✅ Email validation (basic format check)
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailPattern.test(email)) {
-            ToastAndroid.show("⚠ Invalid Email. Please enter a valid email address.", ToastAndroid.SHORT);
-            setisLoading(false);
-            return;
-        }
-
-        // ✅ Designation validation
-        if (!designation?.trim()) {
-            ToastAndroid.show("⚠ Designation is required.", ToastAndroid.SHORT);
-            setisLoading(false);
-            return;
-        }
-
         try {
-            const resUrl = `${APP_URLS.InsertRadiantClientInformation_BYShopid}Name=${contactName}&Mobile=${contactNo}&Email=${email}&Designation=${designation}&Shopid=${item.ShopId}`;
-            console.log("📡 Final API URL:", resUrl);
+            const res = await post({
+                url: `${APP_URLS.InsertRadiantClientInformation}Name=${contactName}&Mobile=${contactNo}&Email=${email}&Designation=${designation}`,
+            });
 
-            const res = await post({ url: resUrl });
-            console.log("📥 Raw Response:", res);
-
-            // ✅ Safe access to status
             const status = res?.Content?.ADDINFO?.status;
-            console.log("Insert response 🟰:", status);
+            console.log("Insert response:", status);
 
+            // 🔥 Toast me status print karo
             if (status) {
                 ToastAndroid.show(status, ToastAndroid.SHORT);
-
-                if (status?.toLowerCase() === "insert done") {
-                    fetchData();
-                }
-            } else {
-                // Agar status undefined hai to error message show karo
-                const errorMsg = res?.Error?.Message || "Unknown error occurred!";
-                ToastAndroid.show(errorMsg, ToastAndroid.SHORT);
             }
 
-            // ✅ Reset fields after attempt
+            if (status?.toLowerCase() === "insert done") {
+                fetchData();
+            }
+
             setModalVisible(false);
-            setContactName("");
-            setEmail("");
-            setContactNo("");
-            setDesignation("");
+            setContactName('');
+            setEmail('');
+            setContactNo('');
+            setDesignation('');
 
         } catch (error) {
             console.error("Insert failed:", error);
-            ToastAndroid.show("Error occurred while inserting!", ToastAndroid.SHORT);
+            ToastAndroid.show("Error occurred!", ToastAndroid.SHORT);
         } finally {
             setisLoading(false);
         }
@@ -199,25 +100,15 @@ const Insert = async () => {
 
 
 
+
     useEffect(() => {
 
         fetchData()
     }, [])
-
-    useEffect(() => {
-        setModalVisible(users?.length < 1);
-    }, [users]);
     const fetchData = async () => {
 
         try {
-            const res = await post({
-                // url: APP_URLS.RadiantClientInformationReport_BYShopid 
-                url: `${APP_URLS.RadiantClientInformationReport_BYShopid}Shopid=${item.ShopId}`,
-
-
-            });
-
-
+            const res = await post({ url: APP_URLS.RadiantClientInformationReport });
             console.log(res, '%%%%%%%%%%%%%%%%%%%%%%%%%%%');
             if (res) {
 
@@ -312,7 +203,9 @@ const Insert = async () => {
         return (
             <View style={[styles.listCard, { borderColor: colorConfig.secondaryColor }]}>
                 <View style={[styles.topView, { backgroundColor: `${colorConfig.secondaryColor}33` }]}>
-                    <Text style={styles.title}>{translate("Customer_Point_Details")}</Text>
+                    <Text style={styles.title}>
+                        Customer Point Details
+                    </Text>
 
                     <TouchableOpacity onPress={() => handleSendOtp(item.idno)}
                         style={[styles.buttonContainer, { backgroundColor: `${colorConfig.primaryColor}33` }]}>
@@ -348,8 +241,7 @@ const Insert = async () => {
                             navigation.navigate('CmsCodeVerification', { item, item1 });
                         }}
                     >
-                        <Text style={styles.processButtonText}>{translate("Customer_Details_for_Further_Processing")}</Text>
-
+                        <Text style={styles.processButtonText}>Select Customer Details for Further Processing</Text>
                     </TouchableOpacity>
 
 
@@ -359,127 +251,163 @@ const Insert = async () => {
     };
 
 
-   return (
-    <View style={styles.main}>
-      <AppBarSecond title={' Customer Point Info'} />
-      
-      <KeyboardAwareScrollView 
-        keyboardShouldPersistTaps={"handled"}
-        style={styles.container}
-        enableOnAndroid={true}
-      >
-        {isLoading && <ShowLoader />}
+    return (
+        <View style={styles.main}>
+            <AppBarSecond title={' Customer Point Info'} />
+            <ScrollView keyboardShouldPersistTaps={"handled"}
+                style={styles.container}>
+                {isLoading && <ShowLoader />}
 
-        {/* --- Top Customer Info Box --- */}
-        <View style={[styles.infoBox, { backgroundColor: `${colorConfig.secondaryColor}33` }]}>
-          <Text style={styles.label}>{translate("Customer_Name")}</Text>
-          <Text style={styles.value}>{item?.CustName || '-'}</Text>
+                <View style={[styles.infoBox, { backgroundColor: `${colorConfig.secondaryColor}33` }]}>
+                    <LinearGradient
+                        colors={[colorConfig.primaryColor, colorConfig.secondaryColor]}
+                        style={styles.infoHeader}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                    >
+                        <View style={{ flex: 1 }}>
+                            <Text style={styles.infoTitle}>Customer Point Info</Text>
+                            <Text style={styles.disc}>
+                                Contact person & number are given below,{"\n"}
+                                If you need to add new info you can add by dicking "Add New"
+                            </Text>
+                        </View>
+                        <TouchableOpacity
+                            style={styles.addButton}
+                            onPress={() => {
+                                if (users?.length >= 2) {
+                                    ToastAndroid.show(
+                                        'You can add a maximum of 2 users only.',
+                                        ToastAndroid.SHORT
+                                    );
+                                    return;
+                                }
 
-          <Text style={styles.label}>{translate("Point_CodeShop_Id")}</Text>
-          <Text style={styles.value}>{item?.Client_code || '-'}</Text>
+                                setModalVisible(true);
+                            }}
+                        >
+                            <Text style={styles.addButtonText}>Add New</Text>
+                        </TouchableOpacity>
 
-          <Text style={styles.label}>{translate("Customer_Point_Address")}</Text>
-          <Text style={styles.value}>{item?.PointName || '-'}</Text>
+                    </LinearGradient>
+
+                    <Text style={styles.label}>Customer Name</Text>
+                    <Text style={styles.value}>{item?.CustName || '-'}</Text>
+
+                    <Text style={styles.label}>Point Code/Shop Id</Text>
+                    <Text style={styles.value}>{item?.Client_code || '-'}</Text>
+
+                    <Text style={styles.label}>Customer Point Address</Text>
+                    <Text style={styles.value}>{item?.PointName || '-'}</Text>
+                </View>
+
+
+
+                {users?.length > 0 ? (
+                    <View style={styles.contactCard}>
+                        <FlashList
+                            data={users}
+                            keyExtractor={(item) => item.idno.toString()}
+                            renderItem={renderItem}
+                            estimatedItemSize={100}
+                        />
+                    </View>
+                ) : (
+                    <NoDatafound />
+                )}
+
+
+
+                <Modal visible={modalVisible} transparent animationType="slide">
+                    <View style={styles.modalContainer}>
+                        <View style={styles.modalContent}>
+
+                            {/* Title + Close Button Row */}
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Text style={styles.modalTitle}>Add New Customer Point Information</Text>
+
+                                <TouchableOpacity style={{
+                                    position: 'absolute',
+                                    top: hScale(-30),
+                                    right: wScale(-30),
+                                    zIndex: 1,
+                                }}
+
+                                    onPress={() => setModalVisible(false)}>
+                                    <ClosseModalSvg />
+                                </TouchableOpacity>
+                            </View>
+                            <FlotingInput
+                                label="Name"
+                                keyboardType="default"
+                                value={contactName}
+                                onChangeTextCallback={setContactName}
+                            />
+
+                            <FlotingInput
+                                label="Contact No."
+                                keyboardType="phone-pad"
+                                value={contactNo}
+                                onChangeTextCallback={setContactNo}
+                            />
+
+                            <FlotingInput
+                                label="Email ID"
+                                keyboardType="email-address"
+                                value={email}
+                                onChangeTextCallback={setEmail}
+                            />
+                            <TouchableOpacity onPress={() => setShowDropdown(true)}>
+                                <FlotingInput
+                                    label="Designation"
+                                    value={designation}
+                                    editable={false}
+                                />
+                            </TouchableOpacity>
+
+
+                            <DynamicButton title={'Submit'} onPress={() => Insert()} />
+
+                        </View>
+                    </View>
+                </Modal>
+
+
+                <Modal visible={showDropdown} transparent animationType="fade">
+                    <TouchableOpacity
+                        style={styles.overlay}
+                        onPress={() => setShowDropdown(false)}
+                        activeOpacity={1}
+                    >
+                        <View style={styles.dropdown}>
+                            {options.map((item, index) => (
+                                <TouchableOpacity
+                                    key={index}
+                                    style={styles.option}
+                                    onPress={() => {
+                                        setDesignation(item);
+                                        setShowDropdown(false);
+                                    }}
+                                >
+                                    <Text style={styles.optionText}>{item}</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    </TouchableOpacity>
+                </Modal>
+                <OTPModal
+                    showModal={showModal}
+                    setShowModal={setShowModal}
+                    onPressSubmitOtp={(otp) => {
+                        console.log('OTP submitted:', otp);
+                        handleOtpSubmit(otp);  // Pass the IDNO as needed
+                    }}
+                />
+
+            </ScrollView>
         </View>
 
-        {/* --- Warning Note --- */}
-        <Text style={styles.notText}>
-          <Text style={{ fontWeight: 'bold', color: 'red' }}>Note:- </Text>
-          Only customer point data is to be entered here, not the details of the Retail Cash Executive (RCE). 
-          If the RCE enters their own data and collects the money, this is a complete violation of the agreement.
-        </Text>
-
-        {/* --- Conditional View: List or Add Form --- */}
-        {users?.length > 0 ? (
-          <View style={styles.contactCard}>
-            <FlashList
-              data={users}
-              keyExtractor={(item) => item.idno.toString()}
-              renderItem={renderItem}
-              estimatedItemSize={100}
-            />
-          </View>
-        ) : (
-          <View style={styles.modalContent}>
-            <FlotingInput
-              label="Name"
-              keyboardType="default"
-              value={contactName}
-              onChangeTextCallback={(text) => setContactName(text.replace(/[^a-zA-Z\s]/g, ''))}
-            />
-
-            <FlotingInput
-              label="Contact No."
-              keyboardType="phone-pad"
-              value={contactNo}
-              maxLength={10}
-              onChangeTextCallback={(text) => setContactNo(text.replace(/\D/g, ""))}
-            />
-
-            <FlotingInput
-              label="Email ID"
-              keyboardType="email-address"
-              value={email}
-              autoCapitalize="none"
-              onChangeTextCallback={setEmail}
-            />
-
-            <TouchableOpacity onPress={() => setShowDropdown(true)} activeOpacity={0.7}>
-              <View pointerEvents="none">
-                <FlotingInput
-                  label="Designation"
-                  value={designation}
-                  editable={false}
-                />
-              </View>
-            </TouchableOpacity>
-
-            <View style={{ marginTop: 20 }}>
-              <DynamicButton 
-                title={isLoading ? <ActivityIndicator color="#fff" /> : 'Submit'} 
-                onPress={() => Insert()} 
-              />
-            </View>
-          </View>
-        )}
-
-        {/* --- Designation Dropdown Modal --- */}
-        <Modal visible={showDropdown} transparent animationType="fade">
-          <TouchableOpacity
-            style={styles.overlay}
-            onPress={() => setShowDropdown(false)}
-            activeOpacity={1}
-          >
-            <View style={styles.dropdown}>
-              {options.map((option, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={styles.option}
-                  onPress={() => {
-                    setDesignation(option);
-                    setShowDropdown(false);
-                  }}
-                >
-                  <Text style={styles.optionText}>{option}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </TouchableOpacity>
-        </Modal>
-
-        {/* --- OTP Verification Modal --- */}
-        <OTPModal
-          showModal={showModal}
-          setShowModal={setShowModal}
-          onPressSubmitOtp={(otp) => {
-            console.log('OTP submitted:', otp);
-            handleOtpSubmit(otp);
-          }}
-        />
-
-      </KeyboardAwareScrollView>
-    </View>
-  );
+    );
 };
 
 const styles = StyleSheet.create({
@@ -492,8 +420,8 @@ const styles = StyleSheet.create({
     },
     infoBox: {
         backgroundColor: '#dcd6f7',
+        padding: wScale(15),
         paddingHorizontal: wScale(10),
-        paddingBottom: hScale(5)
     },
     infoHeader: {
         flexDirection: 'row',
@@ -534,7 +462,7 @@ const styles = StyleSheet.create({
     value: {
         fontWeight: 'bold',
         color: '#333',
-        fontSize: wScale(18),
+        fontSize: wScale(15),
     },
     contactCard: {
         paddingHorizontal: wScale(10),
@@ -584,10 +512,9 @@ const styles = StyleSheet.create({
     },
     modalContent: {
         backgroundColor: '#fff',
-        // margin: wScale(20),
-        paddingHorizontal: wScale(15),
+        margin: wScale(20),
+        padding: wScale(20),
         borderRadius: wScale(10),
-        paddingTop: hScale(10)
     },
     modalTitle: {
         fontSize: wScale(18),
@@ -649,14 +576,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#333',
     },
-    notText: {
-        color: 'red',
-        fontSize: wScale(12),
-        textAlign: 'justify',
-        paddingHorizontal: wScale(10),
-        paddingTop: hScale(10),
-        marginBottom:hScale(5)
-    }
+
 
 });
 

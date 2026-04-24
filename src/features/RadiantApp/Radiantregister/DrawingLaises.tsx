@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import { View, StyleSheet, ScrollView, Text, TouchableOpacity, ToastAndroid, ActivityIndicator } from "react-native";
 import { hScale, wScale } from "../../../utils/styles/dimensions";
@@ -13,7 +12,6 @@ import { APP_URLS } from "../../../utils/network/urls";
 import ShowLoader from "../../../components/ShowLoder";
 import OTPModal from "../../../components/OTPModal";
 import { log } from "console";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 const DrawingLaises = () => {
 
@@ -351,26 +349,17 @@ const DrawingLaises = () => {
   };
 
 
-return (
+  return (
     <View style={styles.main}>
-      {/* KeyboardAwareScrollView: यह सुनिश्चित करता है कि कीबोर्ड इनपुट फील्ड्स को न छुपाए */}
-      <KeyboardAwareScrollView
-        enableOnAndroid={true}
-        extraScrollHeight={100}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView>
         <View style={styles.container}>
-          
-          {/* --- TWO WHEELER SECTION --- */}
           <TouchableOpacity onPress={handlewheel}>
-            <View pointerEvents="none">
-              <FlotingInput
-                label={'Have Two Wheeler'}
-                value={iswheeler ? 'Yes' : 'No'}
-                editable={false}
-              />
-            </View>
+            <FlotingInput
+              label={'Have Two Wheeler'}
+              onChangeTextCallback={setIswheeler}
+              value={iswheeler ? 'Yes' : 'No'}
+              editable={false}
+            />
             <View style={styles.righticon2}>
               <View style={styles.deviceItem}>
                 <View
@@ -385,78 +374,123 @@ return (
             </View>
           </TouchableOpacity>
 
-          {iswheeler && (
+
+
+          {iswheeler && <FlotingInput
+            label={'Two Wheeler No.'}
+            onChangeTextCallback={(text) => {
+              setTwoWheelerNo1(text)
+            }
+            }
+            value={twoWheelerNo1}
+            maxLength={10}
+
+          />}
+          {/* {iswheeler && (
             <FlotingInput
               label={'Two Wheeler No.'}
-              onChangeTextCallback={(text) => setTwoWheelerNo1(text)}
+              onChangeTextCallback={(text) => {
+                setTwoWheelerNo1
+              }}
               value={twoWheelerNo1}
-              maxLength={10}
-              autoCapitalize="characters"
+              maxLength={10} 
             />
-          )}
+          )} */}
 
-          {/* --- NEIGHBOUR INFORMATION --- */}
+
           <FlotingInput
             label={'Neighbour Name'}
             value={name}
-            onChangeTextCallback={(text) => setName(text.replace(/[^a-zA-Z\s]/g, ''))}
-          />
+            onChangeTextCallback={(text) => {
+              setName(text.replace(/[0-9]/g, ''));
 
+            }}
+          />
           <View>
             <FlotingInput
               label={'Mobile No.'}
-              onChangeTextCallback={(text) => setMobileNo(text.replace(/\D/g, ""))}
+              onChangeTextCallback={(text) => {
+                setMobileNo(text.replace(/\D/g, ""))
+              }
+              }
               value={mobileNo}
               keyboardType='numeric'
               maxLength={10}
             />
-            {mobileNo && mobileNo.length === 10 && (
-              <TouchableOpacity
-                style={styles.righticon2}
-                onPress={() => !neighbourVerifyMobile && handleSendOtp('Neighbor')}
-              >
-                {neighbourVerifyMobile ? (
-                  <View style={[styles.languageEmojiContainer, { backgroundColor: colorConfig.secondaryColor }]}>
+            {mobileNo && mobileNo.length === 10 ? (
+              neighbourVerifyMobile ? (
+                <View style={styles.righticon2}>
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
                     <CheckSvg />
                   </View>
-                ) : (
-                  <Text style={styles.VerifiedNo}>{translate("Verify_Now")}</Text>
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.righticon2}
+                  onPress={() => {
+                    handleSendOtp('Neighbor'); // ✅ Pass correct type
+                  }}
+                >
+                  <Text style={styles.VerifiedNo}>
+                    Verify Now
+                  </Text>
+                </TouchableOpacity>
+              )
+            ) : null}
 
-          {/* --- CLOSE RELATIVE INFORMATION --- */}
-          <Text style={[styles.related, { color: colorConfig.secondaryColor, marginTop: 20 }]}>{translate("Close_Relative_Information")}</Text>
+          </View>
+          <Text style={[styles.related, { color: colorConfig.secondaryColor }]}>Close Relative Information</Text>
 
           <FlotingInput
             label={'Name'}
-            onChangeTextCallback={(text) => setCloseName(text.replace(/[^a-zA-Z\s]/g, ''))}
+            onChangeTextCallback={(text) => {
+              setCloseName(text.replace(/[^a-zA-Z\s]/g, ''))
+            }}
             value={closeName}
           />
-
           <View>
             <FlotingInput
               label={'Mobile No.'}
-              onChangeTextCallback={(text) => setCloseMobileNo(text.replace(/\D/g, ""))}
+              onChangeTextCallback={(text) => {
+                setCloseMobileNo(text.replace(/\D/g, ""))
+              }
+              }
               value={closeMobileNo}
               keyboardType='numeric'
               maxLength={10}
             />
-            {closeMobileNo && closeMobileNo.length === 10 && (
-              <TouchableOpacity
-                style={styles.righticon2}
-                onPress={() => !closeVerifymobile && handleSendOtp('CloseRelative')}
-              >
-                {closeVerifymobile ? (
-                  <View style={[styles.languageEmojiContainer, { backgroundColor: colorConfig.secondaryColor }]}>
+            {closeMobileNo && closeMobileNo.length === 10 ? (
+              closeVerifymobile ? (
+                <View style={styles.righticon2}>
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
                     <CheckSvg />
                   </View>
-                ) : (
-                  <Text style={styles.VerifiedNo}>{translate("Verify_Now")}</Text>
-                )}
-              </TouchableOpacity>
-            )}
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.righticon2}
+                  onPress={() => {
+                    handleSendOtp('CloseRelative');
+                  }}
+                >
+                  <Text style={styles.VerifiedNo}>
+                    Verify Now
+                  </Text>
+                </TouchableOpacity>
+              )
+            ) : null}
+
+
           </View>
 
           <FlotingInput
@@ -464,77 +498,92 @@ return (
             onChangeTextCallback={setCloseAddress}
             value={closeAddress}
           />
-          
           <FlotingInput
             label={'Pin Code'}
-            onChangeTextCallback={(text) => setClosePin(text.replace(/\D/g, ""))}
+            onChangeTextCallback={(text) => {
+              setClosePin(text.replace(/\D/g, ""))
+            }}
             value={closePin}
             keyboardType='numeric'
             maxLength={6}
+
           />
 
-          {/* --- EMERGENCY CONTACT INFORMATION --- */}
-          <Text style={[styles.related, { color: colorConfig.secondaryColor, marginTop: 20 }]}>{translate("Emergency_Contact_Information")}</Text>
+          <Text style={[styles.related, { color: colorConfig.secondaryColor }]}>Emergency Contact Information </Text>
 
           <FlotingInput
             label={'Name'}
-            onChangeTextCallback={(text) => setEmName(text.replace(/[^a-zA-Z\s]/g, ''))}
+            onChangeTextCallback={(text) => { setEmName(text.replace(/[^a-zA-Z\s]/g, '')) }}
             value={emname}
           />
-          
           <FlotingInput
-            label={'Relationship'}
-            onChangeTextCallback={(text) => setEmaRelation(text.replace(/[^a-zA-Z\s]/g, ''))}
+            label={'Relationship '}
+            onChangeTextCallback={(text) => { setEmaRelation(text.replace(/[^a-zA-Z\s]/g, '')) }}
+
             value={emrelation}
           />
-
           <View>
             <FlotingInput
               label={'Mobile No'}
-              onChangeTextCallback={(text) => setEmMobileNo(text.replace(/\D/g, ""))}
+              onChangeTextCallback={(text) => {
+                setEmMobileNo(text.replace(/\D/g, ""))
+              }
+              }
               value={emmobileNo}
               keyboardType='phone-pad'
               maxLength={10}
+
             />
-            {emmobileNo && emmobileNo.length === 10 && (
-              <TouchableOpacity
-                style={styles.righticon2}
-                onPress={() => !emergencyVerifyMobilenumber && handleSendOtp('Emergency')}
-              >
-                {emergencyVerifyMobilenumber ? (
-                  <View style={[styles.languageEmojiContainer, { backgroundColor: colorConfig.secondaryColor }]}>
+
+            {emmobileNo && emmobileNo.length === 10 ? (
+              emergencyVerifyMobilenumber ? (
+                <View style={styles.righticon2}>
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
                     <CheckSvg />
                   </View>
-                ) : (
-                  <Text style={styles.VerifiedNo}>{translate("Verify_Now")}</Text>
-                )}
-              </TouchableOpacity>
-            )}
-          </View>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.righticon2}
+                  onPress={() => {
+                    handleSendOtp('Emergency');
+                  }}
+                >
+                  <Text style={styles.VerifiedNo}>
+                    Verify Now
+                  </Text>
+                </TouchableOpacity>
+              )
+            ) : null}
 
-          {/* SUBMIT BUTTON */}
-          <View style={{ marginVertical: 30 }}>
-            <DynamicButton 
-              title={isLoading2 ? <ActivityIndicator size={'small'} color={colorConfig.labelColor} /> : 'Submit'}
-              onPress={() => CandiantForm()} 
-            />
+
           </View>
+          <DynamicButton title={isLoading2 ? <ActivityIndicator size={'large'} color={colorConfig.labelColor} /> : 'Submit'}
+            onPress={() => {
+              CandiantForm();
+            }} />
         </View>
-
-        {/* OTP MODAL */}
+        {isLoading && <ShowLoader />}
         <OTPModal
           inputCount={4}
+
           setShowOtpModal={setOtpModalVisible}
           disabled={mobileOtp.length !== 4}
           showOtpModal={otpModalVisible}
           setMobileOtp={setMobileOtp}
-          verifyOtp={() => handleVerifyOtp(otpType)}
+          verifyOtp={() => {
+            handleVerifyOtp(otpType);
+
+          }}
           sendID={sendid}
         />
-      </KeyboardAwareScrollView>
 
-      {/* FULL SCREEN LOADER */}
-      {isLoading && <ShowLoader />}
+      </ScrollView>
     </View>
   );
 };

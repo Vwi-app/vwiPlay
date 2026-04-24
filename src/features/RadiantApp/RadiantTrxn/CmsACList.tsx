@@ -18,15 +18,16 @@ import AppBarSecond from '../../drawer/headerAppbar/AppBarSecond';
 import { hScale, SCREEN_WIDTH, wScale } from '../../../utils/styles/dimensions';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { APP_URLS, IMAGE_BASE_URL } from '../../../utils/network/urls';
+import { APP_URLS } from '../../../utils/network/urls';
 import useAxiosHook from '../../../utils/network/AxiosClient';
+import { SvgUri } from 'react-native-svg';
 import ShowLoader from '../../../components/ShowLoder';
 import NoDatafound from '../../drawer/svgimgcomponents/Nodatafound';
 import TabBar from '../../Recharge/TabView/TabBarView';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import Share from "react-native-share";
 import LottieView from 'lottie-react-native';
-import SmartIcon from "../../../components/svgToPngUrl";
+import { getImageSource } from "../../../utils/network/NetWorkImages";
 import FastImage from "react-native-fast-image";
 
 const CmsACList = () => {
@@ -72,7 +73,7 @@ const CmsACList = () => {
                 quality: 0.7,
             });
             await Share.open({
-                message: `key_hiiams_47 ${APP_URLS.AppName} App.`,
+                message: translate(`key_hiiams_47 ${APP_URLS.AppName} App.`),
                 url: uri,
             });
         } catch (e) {
@@ -112,7 +113,7 @@ const CmsACList = () => {
             <View style={[{ backgroundColor: `${colorConfig.secondaryColor}1A` }]}>
                 <View style={[styles.logoview, { backgroundColor: `${colorConfig.secondaryColor}33` }]}>
                     <View style={{ width: wScale(115), aspectRatio: 115 / 46, backgroundColor: 'rgba(255,255,255,0.5)', }}>
-                        <SmartIcon width={'100%'} height={'100%'} uri={item.logoimg}
+                        <SvgUri width={'100%'} height={'100%'} uri={item.logoimg}
                             preserveAspectRatio=""
                         />
 
@@ -159,7 +160,7 @@ const CmsACList = () => {
             <View style={[{ backgroundColor: '#fff' }]}>
                 <View style={[styles.logoview, { backgroundColor: `${colorConfig.secondaryColor}33` }]}>
                     <View style={{ width: wScale(115), aspectRatio: 115 / 46, backgroundColor: 'rgba(255,255,255,0.5)' }}>
-                        <SmartIcon width={'100%'} height={'100%'} uri={item.logoimg} />
+                        <SvgUri width={'100%'} height={'100%'} uri={item.logoimg} />
                     </View>
 
                     <TouchableOpacity style={styles.shareview} onPress={onShare}>
@@ -184,7 +185,7 @@ const CmsACList = () => {
                         alignSelf: 'center',
                         backgroundColor: '#fff'
                     }}>
-                        <FastImage source={{ uri: item.qrimage }} style={{ width: '100%', height: '100%', }}
+                        <Image source={{ uri: item.qrimage }} style={{ width: '100%', height: '100%', }}
                             resizeMode='contain' />
                     </View>
                     <View style={[styles.infoContainer, { backgroundColor: '#fff' }]}>
@@ -230,10 +231,11 @@ const CmsACList = () => {
                 <View style={styles.container}>
 
                     <View style={[styles.topviw, { borderColor: colorConfig.secondaryColor }]}>
-                        <FastImage style={styles.toimg} 
-                        // source={('../../../../assets/images/radiant.png')} 
-
-                        source={{uri:IMAGE_BASE_URL+'radiant.png'}}
+                        <FastImage 
+                        style={styles.toimg} 
+                        
+                source={getImageSource(`${APP_URLS.cms_logo}`)}
+                        
                         />
 
 

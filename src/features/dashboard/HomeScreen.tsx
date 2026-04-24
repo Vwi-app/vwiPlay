@@ -12,7 +12,7 @@ import { hScale, wScale } from "../../utils/styles/dimensions";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../reduxUtils/store";
 import useAxiosHook from "../../utils/network/AxiosClient";
-import { APP_URLS, IMAGE_BASE_URL } from "../../utils/network/urls";
+import { APP_URLS } from "../../utils/network/urls";
 import { sectionData } from "./utils";
 import DashboardHeader from "./components/DashboardHeader";
 import { useNavigation } from "../../utils/navigation/NavigationService";
@@ -26,6 +26,7 @@ import NewsSlider from "../../components/SliderText";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import QrcodSvg from '../drawer/svgimgcomponents/QrcodSvg';
 import FastImage from "react-native-fast-image";
+import { getImageSource, getImageSource2 } from "../../utils/network/NetWorkImages";
 
 // ─── Glow Orbs (same as ReportScreen / AccReportScreen) ──────────────────────
 const GlowOrbs = ({ primaryColor }: { primaryColor: string }) => (
@@ -387,8 +388,8 @@ const HomeScreen = () => {
         <GlassSection
           title={translate("Recharge_Pay_Bill")}
           rightElement={
-            <Image
-              source={require("../../features/drawer/assets/bblogo.png")}
+            <FastImage
+              source={getImageSource2("bblogo.png")}
               style={styles.bblogo}
             />
           }
@@ -410,10 +411,7 @@ const HomeScreen = () => {
             title={translate("Our_Exclusive_CMS")}
             rightElement={
               <FastImage
-                source={{
-                  priority: FastImage.priority.high,
-                  cache: FastImage.cacheControl.immutable,
-                  uri:`${IMAGE_BASE_URL}radiant.png`}}
+                source={getImageSource(`${APP_URLS.cms_logo}`)}
                 style={styles.cmsLogo}
               />
             }

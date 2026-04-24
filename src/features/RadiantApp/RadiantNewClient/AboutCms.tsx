@@ -9,10 +9,11 @@ import { RootState } from '../../../reduxUtils/store';
 import DynamicButton from '../../drawer/button/DynamicButton';
 import BackSvg from '../../drawer/svgimgcomponents/BackSvg';
 import { useNavigation } from '../../../utils/navigation/NavigationService';
-import { APP_URLS, IMAGE_BASE_URL } from '../../../utils/network/urls';
+import { APP_URLS } from '../../../utils/network/urls';
 import useAxiosHook from '../../../utils/network/AxiosClient';
 import ShowLoader from '../../../components/ShowLoder';
 import FastImage from "react-native-fast-image";
+import { getImageSource, getImageSource2 } from "../../../utils/network/NetWorkImages";
 
 const AboutCms = () => {
     const { colorConfig } = useSelector((state: RootState) => state.userInfo);
@@ -74,15 +75,9 @@ const AboutCms = () => {
 
         <ScrollView style={{}}>
             <View style={[styles.topcontainer,]}>
-                <FastImage
+                <FastImage 
                 
-                // source={
-                //     require('../../../../assets/images/radiant.png')
-                // }
-source={{
-
-    
-    uri:IMAGE_BASE_URL+'radiant.png'}}
+                source={getImageSource(`${APP_URLS.cms_logo}`)}
                     style={styles.imgstyle}
                     resizeMode="contain" />
                 <View style={styles.column}>
@@ -116,9 +111,7 @@ source={{
                     </View>
                     <View style={styles.matimg}>
 
-                        <FastImage
-                        
-                        source={{uri :IMAGE_BASE_URL+ 'map.png'}}
+                        <FastImage source={getImageSource2('map.png')}
                             style={styles.mapstyle}
                             resizeMode="contain" />
                     </View>

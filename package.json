@@ -46,8 +46,8 @@
     "buffer": "^6.0.3",
     "crypto-js": "^4.2.0",
     "date-fns": "4.1.0",
+    "formik": "2.4.9",
     "geolib": "^3.3.4",
-    "hermes-engine": "^0.11.0",
     "i18n-js": "4.5.1",
     "js-sha512": "^0.9.0",
     "lottie-react-native": "^7.3.6",
@@ -99,7 +99,7 @@
     "react-native-qrcode-svg": "^6.3.21",
     "react-native-randombytes": "^3.6.2",
     "react-native-rdservice-fingerprintscanner": "git+https://github.com/ishan2206/react-native-aeps.git",
-    "react-native-reanimated": "~3.16.7",
+    "react-native-reanimated": "~3.17.0",
     "react-native-reanimated-carousel": "^4.0.3",
     "react-native-responsive-screen": "^1.4.2",
     "react-native-safe-area-context": "~5.1.0",
@@ -124,7 +124,8 @@
     "redux-devtools-extension": "^2.13.9",
     "redux-persist": "^6.0.0",
     "redux-thunk": "^3.1.0",
-    "rn-scratch-card": "^1.2.4"
+    "rn-scratch-card": "^1.2.4",
+    "yup": "1.7.1"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

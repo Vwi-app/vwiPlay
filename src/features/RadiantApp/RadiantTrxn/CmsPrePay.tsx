@@ -1,7 +1,5 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking, TextInput, ToastAndroid, } from 'react-native';
-import FlotingInput from '../../drawer/securityPages/FlotingInput';
 import AlertSvg from '../../drawer/svgimgcomponents/AlertSvg';
 import { hScale, wScale } from '../../../utils/styles/dimensions';
 import AppBarSecond from '../../drawer/headerAppbar/AppBarSecond';
@@ -10,19 +8,16 @@ import ShowLoaderBtn from '../../../components/ShowLoaderBtn';
 import { APP_URLS } from '../../../utils/network/urls';
 import useAxiosHook from '../../../utils/network/AxiosClient';
 import { useNavigation } from '../../../utils/navigation/NavigationService';
-import { Item } from 'react-native-paper/lib/typescript/components/Drawer/Drawer';
 import { useDispatch } from 'react-redux';
 import { clearEntryScreen, setCmsAddMFrom, setIsPartial, setRcPrePayAnomut } from '../../../reduxUtils/store/userInfoSlice';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../reduxUtils/store';
 import { useFocusEffect } from '@react-navigation/native';
 import CmsZeroSvg from '../../drawer/svgimgcomponents/CmsZeroSvg';
-import CmsSlipDownload from '../../drawer/svgimgcomponents/CmsSlipDownloadSvg';
 import OnelineDropdownSvg from '../../drawer/svgimgcomponents/simpledropdown';
 import { commonStyles } from '../../../utils/styles/commonStyles';
 import PartialPayReport from '../CmsReport/PartialPayReport';
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 const CmsPrePay = ({ route }) => {
     const { colorConfig, Loc_Data, cmsVerify, rctype, radiantList, rceIdStatus, rceId, cmsAddMFrom } = useSelector((state: RootState) => state.userInfo);
 
@@ -109,66 +104,31 @@ const CmsPrePay = ({ route }) => {
 
 
 
- const fatchData = async () => {
-    // 1. Loading start karo (UI block karne ke liye)
-    setLoading(true);
+    const fatchData = async () => {
+        setLoading(true);
 
-    try {
-        // 2. URL construct karo (Ensure values are defined)
-        const url = `${APP_URLS.CashPickupRemainBalNEW}?Amount=${amount || 0}&RCEID=${rceID || ''}&Shopid=${shopId || ''}`;
-        
-        console.log("🚀 API Requesting✅✅✅✅✅✅✅:", url);
+        try {
+            const url = `${APP_URLS.CashPickupRemainBalNEW}?Amount=${amount}&RCEID=${rceID}&Shopid=${shopId}`;
+            console.log("API URL 👉🟰🟰🟰🟰🟰🟰", url);
 
-        // 3. API call (POST request)
-        const response = await post({ url });
+            const response = await post({ url });
+            console.log("API RESPONSE 👉🟰🟰🟰🟰🟰🟰", response);
 
-        // 4. Console log for debugging
-        console.log("✅ API Success Response:✅✅✅✅✅✅✅", response);
+            setAmountneed(response.amountneeded);
+            setAdminiStatus(response);  // store full response
+            if (response?.apiremainstatus && response?.sts && response?.allowzero) {
+                navigation.navigate('CmsCoustomerInfo', { item, setAmount, setRAmount });
 
-        // 5. Agar response null ya undefined hai toh error throw karo
-        if (!response) {
-            throw new Error("Empty response from server");
+            }
+
+            return response;
+
+        } catch (error) {
+            console.log("API ERROR ❌", error);
+        } finally {
+            setLoading(false);
         }
-
-        // 6. Response data states mein set karo
-        // Use optional chaining (?.) and default values to prevent crashes
-        setAmountneed(response.amountneeded ?? 0);
-        setAdminiStatus(response); 
-
-        // 7. Success Navigation Logic
-        // Check if all necessary flags are TRUE
-        const canNavigate = 
-            response?.apiremainstatus === true && 
-            response?.sts === true && 
-            response?.allowzero === true;
-
-        if (canNavigate) {
-            console.log("➡️ Navigation Conditions Met. Moving to Customer Info.");
-            navigation.navigate('CmsCoustomerInfo', { 
-                item, 
-                setAmount, 
-                setRAmount 
-            });
-        } else {
-            console.log("⚠️ Response received but conditions for navigation failed.");
-        }
-
-        return response;
-
-    } catch (error) {
-        // 8. Error Handling (Network error, status 500, etc.)
-        console.log("❌ API ERROR:", error);
-        
-        // User ko batane ke liye Toast ya Alert
-        ToastAndroid.show(
-            error?.message || "Something went wrong. Please try again.", 
-            ToastAndroid.SHORT
-        );
-    } finally {
-        // 9. Loading stop karo (Chahe success ho ya error)
-        setLoading(false);
-    }
-};
+    };
 
 
     useFocusEffect(
@@ -193,7 +153,7 @@ const CmsPrePay = ({ route }) => {
 
     const handleAddMoney = () => {
         if (!amount) {
-            // alert.("Please enter amount");
+            //alert("Please enter amount");
             return;
         }
         dispatch(setCmsAddMFrom('CmsPrePay'))
@@ -231,131 +191,179 @@ const CmsPrePay = ({ route }) => {
 
 
     return (
-      <View style={styles.main}>
-        <AppBarSecond title={'Pickup Amount'} />
-        <AllBalance />
-        
-        <KeyboardAwareScrollView 
-            contentContainerStyle={{ flexGrow: 1 }}
-            enableOnAndroid={true}
-            extraScrollHeight={100} 
-            keyboardShouldPersistTaps="handled"
-        >
-            <View style={styles.container}>
-                <View style={[styles.bgColor, { backgroundColor: `${colorConfig.secondaryColor}33` }]}>
-                    <View style={styles.notBg}>
-                        <Text style={styles.disc}>{translate("key_pleaseent_182")}</Text>
-                        <Text style={styles.disc}>{translate("key_pleaseche_183")}</Text>
-                        <Text style={styles.disc}>{translate("key_pleaseche_183")}</Text>
-                    </View>
+        <View style={styles.main}>
 
-                    {/* Payment Dropdown */}
-                    <TouchableOpacity onPress={() => setShowPaymentDropdown(!showPaymentDropdown)}>
-                        <TextInput 
-                            placeholder={translate('Full & Final Pickup')}
-                            value={paymentType}
-                            editable={false} 
-                            style={styles.input} 
-                            placeholderTextColor={'#000'}
-                        />
-                        <View style={commonStyles.righticon2}>
-                            <OnelineDropdownSvg />
+            <AppBarSecond title={'Pickup Amount'} />
+            <AllBalance />
+           <KeyboardAwareScrollView
+    enableOnAndroid={true}
+    extraScrollHeight={20}
+    keyboardShouldPersistTaps="handled"
+    showsVerticalScrollIndicator={false}
+>
+
+                <View style={styles.container}>
+                    <View style={[styles.bgColor, { backgroundColor: `${colorConfig.secondaryColor}33` }]}>
+                        <View style={styles.notBg}>
+
+                            <Text style={styles.disc}>
+                                Please enter the amount you wish to collect from Customer Points in the field below. Here, you can
+                                choose one-time (final payment) or multi-time pickup (partial payment) from Customer Points. If you
+                                wish to collect the payment in installments, select Partial Payment.
+                            </Text>
+                            <Text style={styles.disc}>
+                                Please check that you have the required wallet balance. If not, first add the required balance to your wallet
+                                using UPI, NEFT, RTGS, IMPS, or cash deposit mode.
+                            </Text>
+                            <Text style={styles.disc}>
+                                Please check that you have the required wallet balance. If not, first add the required balance to your wallet
+                                using UPI, NEFT, RTGS, IMPS, or cash deposit mode.
+                            </Text>
+
                         </View>
-                    </TouchableOpacity>
+                        <TouchableOpacity onPress={() => setShowPaymentDropdown(!showPaymentDropdown)}
+                        >
+                            <TextInput placeholder={'Full & Final Pickup'}
+                                value={paymentType}
+                                editable={false} style={styles.input} placeholderTextColor={'#000'}
 
-                    {showPaymentDropdown && (
-                        <View style={styles.dropdown}>
-                            {paymentOptions.map((item, index) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    style={styles.option}
-                                    onPress={() => {
-                                        setPaymentType(item.label);
-                                        setShowPaymentDropdown(false);
-                                        dispatch(setIsPartial(item.value));
-                                    }}
-                                >
-                                    <Text style={styles.optionText}>{item.label}</Text>
-                                </TouchableOpacity>
-                            ))}
-                        </View>
-                    )}
+                            />
 
-                    {/* Amount Inputs */}
-                    <TextInput 
-                        placeholder={translate("Enter Pickup Amount")}
-                        keyboardType="number-pad"
-                        value={amount}
-                        onChangeText={(t) => setAmount(t)}
-                        style={styles.input}
-                        placeholderTextColor={'#000'}
-                    />
+                            <View style={commonStyles.righticon2}>
+                                <OnelineDropdownSvg />
+                            </View>
+                        </TouchableOpacity>
 
-                    <View>
-                        <TextInput
-                            keyboardType="number-pad"
-                            placeholder={translate("Enter Re-Amount")}
-                            value={Ramount}
-                            editable={!!amount}
-                            onChangeText={(t) => {
-                                if (Number(t) <= Number(amount)) {
-                                    setRAmount(t);
-                                }
-                            }}
-                            style={styles.input}
-                            placeholderTextColor={'#000'}
-                        />
+                        {showPaymentDropdown && (
+                            <View style={styles.dropdown}>
+                                {paymentOptions.map((item, index) => (
+                                    <TouchableOpacity
+                                        key={index}
+                                        style={styles.option}
+                                        onPress={() => {
+                                            setPaymentType(item.label);   // 👈 label set karo
+                                            setShowPaymentDropdown(false);
+                                            dispatch(setIsPartial(item.value));  // 👈 direct boolean bhejo
+                                        }}
+                                    >
+                                        <Text style={styles.optionText}>{item.label}</Text>
+                                    </TouchableOpacity>
+                                ))}
 
-                        {showMismatch && (
-                            <View style={styles.righticon2}>
-                                <AlertSvg />
-                                <Text style={styles.miss}>{translate('Mismatch')}</Text>
                             </View>
                         )}
+
+                        <TextInput placeholder={"Enter Pickup Amount"}
+                            keyboardType="number-pad"
+                            value={amount}
+                            onChangeText={(t) => setAmount(t)}
+                            style={styles.input}
+                            placeholderTextColor={'#000'}
+
+
+                        />
+
+                        <View >
+                            <TextInput
+                                keyboardType="number-pad"
+                                placeholder="Enter Re-Amount"
+                                value={Ramount}
+                                editable={!!amount}
+                                onChangeText={(t) => {
+                                    if (Number(t) <= Number(amount)) {
+                                        setRAmount(t);
+
+                                    }
+
+                                }}
+                                style={styles.input}
+                                placeholderTextColor={'#000'}
+                            />
+
+                            {showMismatch && (
+                                <View style={styles.righticon2}>
+                                    <AlertSvg />
+                                    <Text style={styles.miss}>Mismatch</Text>
+                                </View>
+                            )}
+                            {Number(amount) > 0 && amount === Ramount && (
+                                <View style={styles.righticon2}>
+                                    {loading ? (
+                                        <ShowLoaderBtn color="red" />
+                                    ) : (
+                                        null
+                                    )}
+                                </View>
+                            )}
+                        </View>
+                        {/* First condition */}
+                        {adminiStatus?.sts === false && (
+                            <View style={styles.amountView}>
+                                <View>
+                                    <Text style={styles.discNeedA}>
+                                        Your wallet balance is short by
+                                        <Text style={styles.amountN}> ₹ {amountneed} </Text>
+                                        to complete the transaction. Please enter the remaining amount by clicking below:-
+                                    </Text>
+
+                                    <TouchableOpacity onPress={handleAddMoney} style={styles.btnstyle}>
+                                        <Text style={styles.btntxt}>Click on me to add the remaining amount</Text>
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+                        )}
+
+                        {/* Second condition */}
+                        {adminiStatus?.apiremainstatus === false && adminiStatus?.sts === true && (
+                            <View style={styles.amountView}>
+                                <Text style={styles.discNeedA}>
+                                    Administrator is running low on balance to complete the transaction.
+                                    Please notify the administrator by calling the mobile number provided below.
+                                </Text>
+
+                                <TouchableOpacity
+                                    onPress={openPhoneApp}
+                                    activeOpacity={0.7}
+                                    style={styles.btnstyle}
+                                >
+                                    <Text style={styles.btntxt}>
+                                        {/* +91 {supportData.adminmobile} */}
+                                        Click Me to Call Administrator Now
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+
+
+
+                        {adminiStatus?.allowzero === false &&
+                            <View style={styles.zeroView}>
+                                <View style={[styles.svgimg, { backgroundColor: `${colorConfig.secondaryColor}1A` },
+                                    // { transform: [{ rotate: '-190deg' }] },
+
+                                ]}>
+                                    <CmsZeroSvg />
+                                </View>
+                                <View style={styles.zeroTextCon}>
+                                    <Text style={styles.zeroTitle}>
+                                        Zero amount is not allowed.
+                                    </Text>
+
+
+                                    <Text style={styles.zeroText}>
+                                        According to company rules and regulations, a retail executive can generate a maximum of five zero-value pickup slips from a particular store each month.
+                                    </Text>
+                                </View>
+                            </View>
+                        }
+                    </View>
+                    <View>
+                        <PartialPayReport Shopid={shopId} currentAmount={amount} />
                     </View>
 
-                    {/* Conditions Logic */}
-                    {adminiStatus?.sts === false && (
-                        <View style={styles.amountView}>
-                            <Text style={styles.discNeedA}>
-                                {translate('Your wallet balance is short by')}
-                                <Text style={styles.amountN}> ₹ {amountneed} </Text>
-                                {translate('to complete the transaction.')}
-                            </Text>
-                            <TouchableOpacity onPress={handleAddMoney} style={styles.btnstyle}>
-                                <Text style={styles.btntxt}>{translate("Click_on_me_to_add_the_remaining_amount")}</Text>
-                            </TouchableOpacity>
-                        </View>
-                    )}
-
-                    {adminiStatus?.apiremainstatus === false && adminiStatus?.sts === true && (
-                        <View style={styles.amountView}>
-                            <Text style={styles.discNeedA}>{translate("key_administra_184")}</Text>
-                            <TouchableOpacity onPress={openPhoneApp} style={styles.btnstyle}>
-                                <Text style={styles.btntxt}>{translate('Click Me to Call Administrator Now')}</Text>
-                            </TouchableOpacity>
-                        </View>
-                    )}
-
-                    {adminiStatus?.allowzero === false && (
-                        <View style={styles.zeroView}>
-                            <View style={[styles.svgimg, { backgroundColor: `${colorConfig.secondaryColor}1A` }]}>
-                                <CmsZeroSvg />
-                            </View>
-                            <View style={styles.zeroTextCon}>
-                                <Text style={styles.zeroTitle}>{translate("Zero_amount_is_not_allowed")}</Text>
-                                <Text style={styles.zeroText}>{translate("key_according_185")}</Text>
-                            </View>
-                        </View>
-                    )}
                 </View>
-
-                <View>
-                    <PartialPayReport Shopid={shopId} currentAmount={amount} />
-                </View>
-            </View>
-        </KeyboardAwareScrollView>
-    </View>
+            </KeyboardAwareScrollView >
+        </View >
     );
 };
 

@@ -304,6 +304,8 @@ useEffect(() => {
   const fetchAppData = async () => {
     try {
       const res = await get({ url: APP_URLS.getColors });
+
+      console.log('🎨 Color Config:', res);
       if (res) {
         dispatch(setColorConfig({
           primaryColor: res.BACKGROUNDCOLOR1,
@@ -368,7 +370,6 @@ const bundleId = DeviceInfo.getBundleId(); // Get it locally inside fetchAppData
   }, []);
   // --- 2. RENDER LOGIC (Priority Based) ---
 
-  
   const renderMainContent = () => {
     // if (pkgmiss) {
     //   return (

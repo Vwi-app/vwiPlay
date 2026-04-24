@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useEffect, useState } from 'react';
 import {
   Modal,
@@ -68,7 +67,7 @@ const MultiImageModal: React.FC<ImagePreviewModalProps> = ({
                     style={[styles.actionButton, { backgroundColor: '#ff444440', marginLeft: 10 }]}
                     onPress={() => onDeleteImage(imagesToDisplay[currentIndex])}
                   >
-                    <Text style={styles.buttonText}>{translate("Delete")}</Text>
+                    <Text style={styles.buttonText}>Delete</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -79,7 +78,7 @@ const MultiImageModal: React.FC<ImagePreviewModalProps> = ({
                     style={[styles.actionButton, { backgroundColor: '#00C85140', marginRight: 10 }]}
                     onPress={onDone}
                   >
-                    <Text style={styles.buttonText}>{translate("Done")}</Text>
+                    <Text style={styles.buttonText}>Done</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity onPress={onClose}>

@@ -15,7 +15,8 @@ import { RootState } from "../reduxUtils/store";
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from 'react-redux';
 import FastImage from "react-native-fast-image";
-import { IMAGE_BASE_URL } from "../utils/network/urls";
+import { APP_URLS } from "../utils/network/urls";
+import { getImageSource } from "../utils/network/NetWorkImages";
 
 const ShowLoader = () => {
     const { colorConfig } = useSelector((state: RootState) => state.userInfo);
@@ -61,15 +62,10 @@ const ShowLoader = () => {
                             color={colorConfig?.secondaryColor || "#6C63FF"}
                         />
 
-
-
                         <FastImage
+                            source={getImageSource(`${APP_URLS.app_logo}`)}
                             style={styles.logo}
-                            resizeMode={FastImage.resizeMode.contain}
-                            source={{
-                                priority: FastImage.priority.high,
-                                uri: `${IMAGE_BASE_URL}app_logo.png`
-                            }}
+                            resizeMode="contain"
                         />
                     </View>
 

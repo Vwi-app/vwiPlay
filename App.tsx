@@ -18,6 +18,8 @@ import { PaperProvider } from 'react-native-paper';
 import OtUpdate from 'react-native-ota-hot-update';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { AppState } from 'react-native';
+import { FormProvider } from './src/features/RadiantApp/Radiantregister/NewForm/FormContext';
+import { APP_URLS } from './src/utils/network/urls';
 
 const AppContent = () => {
   const toast = useToast();
@@ -25,16 +27,15 @@ const AppContent = () => {
 
   const language = useSelector((state: any) => state.userInfo.appLanguage);
   const authToken = useSelector((state: any) => state.userInfo.authToken);
-
+const formatted = APP_URLS.AppName.toLowerCase().replace(/\s+/g, '');
   const VERSION_URL =
-    'https://raw.githubusercontent.com/rndeveloper1211/vwi-ota/main/version.json';
+    `https://raw.githubusercontent.com/Vwi-app/Ota-bundles/main/${formatted}/version.json`;
 
   const appState = useRef(AppState.currentState);
 
-  // ✅ OTA CHECK
   const checkOta = async () => {
     try {
-      const res = await fetch(VERSION_URL + '?t=' + Date.now()); // cache fix
+      const res = await fetch(VERSION_URL + '?t=' + Date.now());
       const data = await res.json();
 
       const installed = Number(await OtUpdate.getCurrentVersion()) || 0;
@@ -102,7 +103,6 @@ const AppContent = () => {
 
   // ✅ INITIAL + LOGIN CHANGE
   useEffect(() => {
-    checkOta();
     dispatch(setUnlocked(false));
   }, [language, authToken]);
 
@@ -114,7 +114,7 @@ const AppContent = () => {
         nextAppState === 'active'
       ) {
         console.log('🔄 App resumed → checking OTA');
-        checkOta();
+        //checkOta();
       }
 
       appState.current = nextAppState;
@@ -153,7 +153,11 @@ function App() {
             <Provider store={store}>
               <PaperProvider>
                 <PersistGate loading={null} persistor={persistor}>
-                  <AppContent />
+
+                  <FormProvider>
+                      <AppContent />
+                  </FormProvider>
+                
                 </PersistGate>
               </PaperProvider>
             </Provider>

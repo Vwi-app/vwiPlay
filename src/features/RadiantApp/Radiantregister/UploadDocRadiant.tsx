@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import { View, StyleSheet, ScrollView, TouchableOpacity, ToastAndroid, Alert, Platform, PermissionsAndroid, ActivityIndicator, Text, RefreshControl } from "react-native";
 import { hScale, wScale } from "../../../utils/styles/dimensions";
@@ -16,8 +15,6 @@ import ShowLoader from "../../../components/ShowLoder";
 import { RadiantContext } from "./RadiantContext";
 import { useNavigation } from "@react-navigation/native";
 import RNFS from 'react-native-fs';
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { check, PERMISSIONS, RESULTS, openSettings, requestMultiple, request } from 'react-native-permissions';
 
 const UploadDocRadiant = () => {
   const { colorConfig } = useSelector((state: RootState) => state.userInfo);
@@ -425,100 +422,74 @@ const Formdata = async () => {
 
   };
 
+  const openImagePicker = async (type: 'camera' | 'gallery', documentType: string) => {
+    try {
+      if (Platform.OS === 'android') {
+        const cameraPerm = await PermissionsAndroid.requestMultiple([
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+        ]);
 
-const openImagePicker = async (type: 'camera' | 'gallery', documentType: string) => {
-  try {
-    if (Platform.OS === 'android') {
-      const apiLevel = parseInt(Platform.Version.toString(), 10);
-
-      // ✅ Camera permission check
-      const cameraStatus = await check(PERMISSIONS.ANDROID.CAMERA);
-
-      if (cameraStatus === RESULTS.BLOCKED) {
-        Alert.alert(
-          'Permission Required',
-          'Please allow camera access from settings',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Open Settings', onPress: () => openSettings().catch(() => {}) },
-          ]
+        const denied = Object.values(cameraPerm).includes(
+          PermissionsAndroid.RESULTS.DENIED
         );
-        return;
-      }
-
-      if (cameraStatus !== RESULTS.GRANTED) {
-        // ✅ Android 12 aur below — storage bhi maango
-        if (apiLevel < 33) {
-          const results = await requestMultiple([
-            PERMISSIONS.ANDROID.CAMERA,
-            PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE,
-          ]);
-          const denied = Object.values(results).some(s => s !== RESULTS.GRANTED);
-          if (denied) {
-            ToastAndroid.show('Permissions denied', ToastAndroid.SHORT);
-            return;
-          }
-        } else {
-          // ✅ Android 13+ — sirf camera
-          const result = await request(PERMISSIONS.ANDROID.CAMERA);
-          if (result !== RESULTS.GRANTED) {
-            ToastAndroid.show('Camera permission denied', ToastAndroid.SHORT);
-            return;
-          }
+        if (denied) {
+          ToastAndroid.show('Permissions denied', ToastAndroid.SHORT);
+          return;
         }
       }
-    }
 
-    const options = {
-      mediaType: 'photo' as const,
-      quality: 0.5,
-      maxWidth: 1000,
-      maxHeight: 1000,
-      includeBase64: true,
-      saveToPhotos: false,  // ✅ Add kiya
-    };
+      const options = {
+        mediaType: 'photo' as const,
+        quality: 0.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        includeBase64: true, // Changed to true to get base64 directly
+      };
 
-    const callback = (response: any) => {
-      if (response.didCancel) {
-        console.log('User cancelled image picker');
-        return;
-      } else if (response.errorCode) {
-        console.log('Image Picker Error: ', response.errorCode);
-        ToastAndroid.show('Error selecting image', ToastAndroid.SHORT);
-        return;
-      }
+      const callback = (response: any) => {
+        if (response.didCancel) {
+          console.log('User cancelled image picker');
+          return;
+        } else if (response.errorCode) {
+          console.log('Image Picker Error: ', response.errorCode);
+          ToastAndroid.show('Error selecting image', ToastAndroid.SHORT);
+          return;
+        }
 
-      const asset = response?.assets?.[0];
-      if (!asset) return;
+        const asset = response?.assets?.[0];
+        if (!asset) return;
 
-      const base64String = `data:${asset.type};base64,${asset.base64}`;
-      const fileSize = Math.round((base64String.length * 3) / 4);
-      const maxSize = 500 * 1024; // 500KB
+        const base64String = `data:${asset.type};base64,${asset.base64}`;
+        const fileSize = Math.round((base64String.length * 3) / 4);
+        const maxSize = 500 * 1024; // 500KB
 
-      if (fileSize > maxSize) {
+        if (fileSize > maxSize) {
+          ToastAndroid.show(
+            `Image size ${(fileSize / 1024).toFixed(2)}KB exceeds 500KB limit`,
+            ToastAndroid.LONG
+          );
+          return;
+        }
+
+        // Update the document image and show preview
+        updateDocumentImage(documentType, base64String, asset.base64);
         ToastAndroid.show(
-          `Image size ${(fileSize / 1024).toFixed(2)}KB exceeds 500KB limit`,
-          ToastAndroid.LONG
+          `${getDocumentName(documentType)} uploaded successfully!`,
+          ToastAndroid.SHORT
         );
-        return;
-      }
+      };
 
-      updateDocumentImage(documentType, base64String, asset.base64);
-      ToastAndroid.show(
-        `${getDocumentName(documentType)} uploaded successfully!`,
-        ToastAndroid.SHORT
-      );
-    };
+      type === 'camera'
+        ? launchCamera(options, callback)
+        : launchImageLibrary(options, callback);
+    } catch (error) {
+      console.error('Picker error:', error);
+      ToastAndroid.show('Failed to open picker', ToastAndroid.SHORT);
+    }
+  };
 
-    type === 'camera'
-      ? launchCamera(options, callback)
-      : launchImageLibrary(options, callback);
-
-  } catch (error) {
-    console.error('Picker error:', error);
-    ToastAndroid.show('Failed to open picker', ToastAndroid.SHORT);
-  }
-};
 
   const handleReUpload = () => {
     updateDocumentImage(currentDocumentType, '', '');
@@ -723,20 +694,13 @@ const openImagePicker = async (type: 'camera' | 'gallery', documentType: string)
   }
 };
 
-return (
+
+  return (
     <View style={styles.main}>
-      <KeyboardAwareScrollView
-        enableOnAndroid={true}
-        extraScrollHeight={100}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      >
+      <ScrollView refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />} >
         <View style={styles.container}>
-          
-          {/* --- PAN CARD SECTION --- */}
+
           <View>
             <FlotingInput
               label={'PAN Card'}
@@ -750,21 +714,40 @@ return (
             {pan && pan.length === 10 ? (
               <View style={styles.righticon2}>
                 {panVerify ? (
-                  <View style={[styles.languageEmojiContainer, { backgroundColor: colorConfig.secondaryColor }]}>
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      { backgroundColor: colorConfig.secondaryColor },
+                    ]}
+                  >
                     <CheckSvg />
                   </View>
                 ) : (
-                  <TouchableOpacity onPress={handlePanVerify}>
-                    <Text style={styles.VerifiedNo}>{translate("Verify_Now")}</Text>
+                  <TouchableOpacity
+                    onPress={
+                      handlePanVerify
+                    }
+                  >
+                    <Text style={styles.VerifiedNo}>Verify Now</Text>
                   </TouchableOpacity>
                 )}
 
                 {panVerify && (
-                  <TouchableOpacity style={styles.imgbtn} onPress={() => handleImageSelection('pan')}>
+                  <TouchableOpacity
+                    style={styles.imgbtn}
+                    onPress={() => {
+                      handleImageSelection('pan');
+                    }}
+                  >
                     <LottieView
-                      autoPlay loop
+                      autoPlay={true}
+                      loop={true}
                       style={styles.lotiimg}
-                      source={panImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')}
+                      source={
+                        panImage
+                          ? require('../../../utils/lottieIcons/View-Docs.json')
+                          : require('../../../utils/lottieIcons/upload-file.json')
+                      }
                     />
                   </TouchableOpacity>
                 )}
@@ -772,114 +755,275 @@ return (
             ) : null}
           </View>
 
-          {/* --- AADHAR SECTION --- */}
           <View>
             <FlotingInput
-              label={'Aadhar No & Front Image'}
+              label={'Aadhar No & Forunt Image'}
               onChangeTextCallback={(text) => { setAadhar(text.replace(/\D/g, "")) }}
               value={aadhar}
-              keyboardType="number-pad"
+              keyboardType="numeric"
               maxLength={12}
             />
+
+
 
             {aadhar && aadhar.length === 12 ? (
               <View style={styles.righticon2}>
                 {aadharVerify ? (
-                  <View style={[styles.languageEmojiContainer, { backgroundColor: colorConfig.secondaryColor }]}>
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      { backgroundColor: colorConfig.secondaryColor },
+                    ]}
+                  >
                     <CheckSvg />
                   </View>
                 ) : (
                   <TouchableOpacity onPress={handleCheckVerify}>
-                    <Text style={styles.VerifiedNo}>{translate("Verify_Now")}</Text>
+                    <Text style={styles.VerifiedNo}>Verify Now</Text>
                   </TouchableOpacity>
                 )}
 
                 {aadharVerify && (
-                  <TouchableOpacity style={styles.imgbtn} onPress={() => handleImageSelection('aadharFront')}>
+                  <TouchableOpacity style={styles.imgbtn} onPress={() => {
+                    handleImageSelection('aadharFront')
+                  }}>
                     <LottieView
-                      autoPlay loop
+                      autoPlay={true}
+                      loop={true}
                       style={styles.lotiimg}
-                      source={aadharFrontImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')}
+                      source={aadharFrontImage ? require('../../../utils/lottieIcons/View-Docs.json') :
+                        require('../../../utils/lottieIcons/upload-file.json')}
                     />
                   </TouchableOpacity>
                 )}
               </View>
             ) : null}
-          </View>
 
-          <TouchableOpacity onPress={() => handleImageSelection('aadharBack')}>
-            <View pointerEvents="none">
-              <FlotingInput label={'Aadhar Back Image'} editable={false} />
-            </View>
+          </View>
+          <TouchableOpacity onPress={() => {
+            handleImageSelection('aadharBack')
+          }}>
+            <FlotingInput
+              label={'Aadhar Back Image'}
+              editable={false}
+            />
             <View style={styles.righticon2}>
+
+
               <LottieView
-                autoPlay loop
+                autoPlay={true}
+                loop={true}
                 style={styles.lotiimg}
-                source={aadharBackImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')}
+                source={aadharBackImage ? require('../../../utils/lottieIcons/View-Docs.json') :
+                  require('../../../utils/lottieIcons/upload-file.json')}
               />
+
             </View>
           </TouchableOpacity>
 
-          {/* --- OPTIONAL DOCUMENTS SECTION --- */}
-          <View style={{ marginTop: 10 }}>
-            {/* Driving Licence */}
+          <View>
             <View>
               <FlotingInput
                 label={'Driving Licence'}
-                onChangeTextCallback={(text) => setDrivingLicence(text.replace(/[^a-zA-Z0-9\/\-]/g, "").toUpperCase())}
+                onChangeTextCallback={(text) => {
+                  const cleanedText = text.replace(/[^a-zA-Z0-9\/\-]/g, "").toUpperCase();
+                  setDrivingLicence(cleanedText);
+                }}
                 value={drivingLicence}
                 editable={selectedCheck === 'drivingLicence'}
                 maxLength={20}
               />
+
               <View style={styles.righticon2}>
-                <TouchableOpacity onPress={() => handleCheck('drivingLicence')} style={styles.deviceItem}>
-                  <View style={[styles.languageEmojiContainer, selectedCheck === 'drivingLicence' && { backgroundColor: colorConfig.secondaryColor }]}>
+                <TouchableOpacity
+                  onPress={() => handleCheck('drivingLicence')}
+
+                  style={styles.deviceItem}
+                >
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      selectedCheck === 'drivingLicence' && { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
                     {selectedCheck === 'drivingLicence' && <CheckSvg />}
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.imgbtn, selectedCheck !== 'drivingLicence' && { opacity: 0.5 }]} 
+                <TouchableOpacity
+                  style={[styles.imgbtn, selectedCheck !== 'drivingLicence' && { opacity: 0.5 }]}
                   onPress={() => handleImageSelection('drivingPhoto')}
                   disabled={selectedCheck !== 'drivingLicence'}
                 >
-                  <LottieView autoPlay loop style={styles.lotiimg} source={drivingLicenceImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')} />
+                  <LottieView
+                    autoPlay={true}
+                    loop={true}
+                    style={styles.lotiimg}
+                    source={drivingLicenceImage ? require('../../../utils/lottieIcons/View-Docs.json') :
+                      require('../../../utils/lottieIcons/upload-file.json')}
+                  />
                 </TouchableOpacity>
               </View>
             </View>
-
-            {/* Voter ID */}
             <View>
               <FlotingInput
                 label={'Voter ID'}
-                onChangeTextCallback={(text) => setVoterID(text.replace(/[^a-zA-Z0-9\/\-]/g, "").toUpperCase().slice(0, 10))}
+                onChangeTextCallback={(text) => {
+                  const cleanedText = text.replace(/[^a-zA-Z0-9\/\-]/g, "").toUpperCase();
+                  setVoterID(cleanedText.slice(0, 10));
+                }}
                 value={voterID}
                 editable={selectedCheck === 'voterID'}
                 maxLength={10}
               />
+
               <View style={styles.righticon2}>
-                <TouchableOpacity onPress={() => handleCheck('voterID')} style={styles.deviceItem}>
-                  <View style={[styles.languageEmojiContainer, selectedCheck === 'voterID' && { backgroundColor: colorConfig.secondaryColor }]}>
+                <TouchableOpacity
+                  onPress={() => handleCheck('voterID')}
+                  style={styles.deviceItem}
+                >
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      selectedCheck === 'voterID' && { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
                     {selectedCheck === 'voterID' && <CheckSvg />}
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.imgbtn, selectedCheck !== 'voterID' && { opacity: 0.5 }]} 
+                <TouchableOpacity
+                  style={[styles.imgbtn, selectedCheck !== 'voterID' && { opacity: 0.5 }]}
                   onPress={() => handleImageSelection('voteridPhoto')}
                   disabled={selectedCheck !== 'voterID'}
                 >
-                  <LottieView autoPlay loop style={styles.lotiimg} source={voterIDImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')} />
+                  <LottieView
+                    autoPlay={true}
+                    loop={true}
+                    style={styles.lotiimg}
+                    source={voterIDImage ? require('../../../utils/lottieIcons/View-Docs.json')
+                      : require('../../../utils/lottieIcons/upload-file.json')}
+                  />
+                </TouchableOpacity>
+
+              </View>
+
+            </View>
+            <View>
+              <FlotingInput
+                label={'Ration Card'}
+                onChangeTextCallback={(text) => {
+                  const cleanedText = text.replace(/[^a-zA-Z0-9\/\-]/g, "").toUpperCase();
+                  setRationCard(cleanedText.slice(0, 12));
+                }}
+                value={rationCard}
+                editable={selectedCheck === 'rationCard'}
+                maxLength={12}
+              />
+              <View style={styles.righticon2}>
+                <TouchableOpacity
+                  onPress={() => handleCheck('rationCard')}
+                  style={styles.deviceItem}
+                >
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      selectedCheck === 'rationCard' && { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
+                    {selectedCheck === 'rationCard' && <CheckSvg />}
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.imgbtn, selectedCheck !== 'rationCard' && { opacity: 0.5 }]}
+                  onPress={() => handleImageSelection('rationPhoto')}
+                  disabled={selectedCheck !== 'rationCard'}
+                >
+
+
+                  <LottieView
+                    autoPlay={true}
+                    loop={true}
+                    style={styles.lotiimg}
+                    source={
+                      rationCardImage ?
+                        require('../../../utils/lottieIcons/View-Docs.json') :
+                        require('../../../utils/lottieIcons/upload-file.json')
+                    }
+                  />
                 </TouchableOpacity>
               </View>
+
+
+            </View>
+            <View>
+              <FlotingInput
+                label={'Passport No.'}
+                onChangeTextCallback={(text) => {
+                  const cleanedText = text.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+                  setPassport(cleanedText.slice(0, 8));
+                }}
+                value={passport}
+                editable={selectedCheck === 'passport'}
+                maxLength={8}
+              />
+              <View style={styles.righticon2}>
+                <TouchableOpacity
+                  onPress={() => handleCheck('passport')}
+                  style={styles.deviceItem}
+                >
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      selectedCheck === 'passport' && { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
+                    {selectedCheck === 'passport' && <CheckSvg />}
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.imgbtn, selectedCheck !== 'passport' && { opacity: 0.5 }]}
+                  onPress={() => handleImageSelection('passportImage')}
+                  disabled={selectedCheck !== 'passport'}
+                >
+
+                  <LottieView
+                    autoPlay={true}
+                    loop={true}
+                    style={styles.lotiimg}
+                    source={
+                      passportImage ?
+                        require('../../../utils/lottieIcons/View-Docs.json') :
+                        require('../../../utils/lottieIcons/upload-file.json')
+                    }
+                  />
+                </TouchableOpacity>
+
+              </View>
+
             </View>
           </View>
 
-          {/* --- OTHER UPLOADS --- */}
-          <TouchableOpacity onPress={() => handleImageSelection('securityCheque')}>
-            <View pointerEvents="none">
-              <FlotingInput label={'Security Cheque'} editable={false} />
-            </View>
+          <TouchableOpacity onPress={() => {
+            handleImageSelection('securityCheque')
+          }}>
+            <FlotingInput
+              label={'Security Cheque'}
+              editable={false}
+            />
             <View style={styles.righticon2}>
-              <LottieView autoPlay loop style={styles.lotiimg} source={securityChequeImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')} />
+
+              <LottieView
+                autoPlay={true}
+                loop={true}
+                style={styles.lotiimg}
+                source={
+                  securityChequeImage ?
+                    require('../../../utils/lottieIcons/View-Docs.json') :
+                    require('../../../utils/lottieIcons/upload-file.json')
+                }
+              />
+
             </View>
           </TouchableOpacity>
 
@@ -891,58 +1035,110 @@ return (
               maxLength={3}
               keyboardType='numeric'
             />
+
             <View style={styles.righticon2}>
-              <TouchableOpacity style={styles.imgbtn} onPress={() => handleImageSelection('creditScore')}>
-                <LottieView autoPlay loop style={styles.lotiimg} source={creditScoreImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')} />
+
+              <TouchableOpacity style={styles.imgbtn} onPress={() => {
+                handleImageSelection('creditScore')
+              }}>
+                <LottieView
+                  autoPlay={true}
+                  loop={true}
+                  style={styles.lotiimg}
+                  source={
+                    creditScoreImage ?
+                      require('../../../utils/lottieIcons/View-Docs.json') :
+                      require('../../../utils/lottieIcons/upload-file.json')
+                  }
+                />
               </TouchableOpacity>
             </View>
+
           </View>
 
-          <TouchableOpacity onPress={() => handleImageSelection('policeVerification')}>
-            <View pointerEvents="none">
-              <FlotingInput label={'Police Verification'} value={policeVerification} editable={false} />
-            </View>
-            <View style={styles.righticon2}>
-              <LottieView autoPlay loop style={styles.lotiimg} source={policeVerificationImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')} />
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => handleImageSelection('signature')}>
-            <View pointerEvents="none">
-              <FlotingInput label={'Signature'} editable={false} />
-            </View>
-            <View style={styles.righticon2}>
-              <LottieView autoPlay loop style={styles.lotiimg} source={signatureImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')} />
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => handleImageSelection('passportPhoto')}>
-            <View pointerEvents="none">
-              <FlotingInput label={'Passport Size Photo'} editable={false} />
-            </View>
-            <View style={styles.righticon2}>
-              <LottieView autoPlay loop style={styles.lotiimg} source={passportPhotoImage ? require('../../../utils/lottieIcons/View-Docs.json') : require('../../../utils/lottieIcons/upload-file.json')} />
-            </View>
-          </TouchableOpacity>
-
-          {/* --- SUBMIT --- */}
-          <View style={{ marginVertical: 30 }}>
-            <DynamicButton 
-              title={isLoading2 ? <ActivityIndicator size={'small'} color={colorConfig.labelColor} /> : 'Submit'} 
-              onPress={CandiantForm} 
+          <TouchableOpacity onPress={() => {
+            handleImageSelection('policeVerification')
+          }}>
+            <FlotingInput
+              label={'Police Verification'}
+              onChangeTextCallback={setPoliceVerification}
+              value={policeVerification}
+              editable={false}
             />
-          </View>
+            <View style={styles.righticon2}>
 
+
+              <LottieView
+                autoPlay={true}
+                loop={true}
+                style={styles.lotiimg}
+                source={
+                  policeVerificationImage ?
+                    require('../../../utils/lottieIcons/View-Docs.json') :
+                    require('../../../utils/lottieIcons/upload-file.json')
+                }
+              />
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => {
+            handleImageSelection('signature')
+          }}>
+            <FlotingInput
+              label={'Signature'}
+              editable={false}
+            />
+            <View style={styles.righticon2}>
+
+              <LottieView
+                autoPlay={true}
+                loop={true}
+                style={styles.lotiimg}
+                source={
+                  signatureImage ?
+                    require('../../../utils/lottieIcons/View-Docs.json') :
+                    require('../../../utils/lottieIcons/upload-file.json')
+                }
+              />
+
+            </View>
+
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => { handleImageSelection('passportPhoto') }}>
+            <FlotingInput
+              label={'Passport Size Photo'}
+              editable={false}
+
+            />
+            <View style={styles.righticon2}>
+
+              <LottieView
+                autoPlay={true}
+                loop={true}
+                style={styles.lotiimg}
+                source={
+                  passportPhotoImage ?
+                    require('../../../utils/lottieIcons/View-Docs.json') :
+                    require('../../../utils/lottieIcons/upload-file.json')
+                }
+              />
+            </View>
+          </TouchableOpacity>
+
+          <DynamicButton title={isLoading2 ?
+            <ActivityIndicator size={'large'} color={colorConfig.labelColor} /> : 'Submit'}
+            onPress={CandiantForm} />
           <ImagePreviewModal
             visible={previewVisible}
             imageUri={currentPreviewImage}
             onClose={() => setPreviewVisible(false)}
             reUpload={handleReUpload}
           />
+          {isLoading && <ShowLoader />}
+
         </View>
-      </KeyboardAwareScrollView>
-      {isLoading && <ShowLoader />}
-    </View>
+      </ScrollView >
+    </View >
   );
 };
 

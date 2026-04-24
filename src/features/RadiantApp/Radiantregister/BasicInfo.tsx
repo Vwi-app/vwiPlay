@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import { View, StyleSheet, ScrollView, TouchableOpacity, Text, ToastAndroid, ActivityIndicator, Keyboard } from "react-native";
 import { hScale, SCREEN_HEIGHT, SCREEN_WIDTH, wScale } from "../../../utils/styles/dimensions";
@@ -20,7 +19,6 @@ import ShowLoader from "../../../components/ShowLoder";
 import CheckBT from "../../../components/CheckBT";
 import OTPModal from "../../../components/OTPModal";
 import { log } from "console";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 const BasicInfo = () => {
   const [isLoading, setIsloading] = useState(true);
@@ -361,39 +359,39 @@ const BasicInfo = () => {
         Alternatemobile: altmobileNo
       };
 
-      const res = await post({ url: APP_URLS.RadiantCandiantForm1, data });
-      console.log('Response:', res, 'Data Sent:', data, res?.status, res?.Message);
+     const res = await post({ url: APP_URLS.RadiantCandiantForm1, data });
+  console.log('Response:', res, 'Data Sent:', data, res?.status, res?.Message);
 
-      // Always show status and message via ToastAndroid
-      const statusText = res?.status || 'No status';
-      const messageText = res?.Message || 'No message';
+  // Always show status and message via ToastAndroid
+  const statusText = res?.status || 'No status';
+  const messageText = res?.Message || 'No message';
 
-      ToastAndroid.show(`Status: ${statusText}`, ToastAndroid.SHORT);
-      ToastAndroid.show(`Message: ${messageText}`, ToastAndroid.SHORT);
+  ToastAndroid.show(`Status: ${statusText}`, ToastAndroid.SHORT);
+  ToastAndroid.show(`Message: ${messageText}`, ToastAndroid.SHORT);
 
-      // Error handling based on response
-      if (res.Message === 'An error has occurred.') {
-        alert('Internal server error. Please try again later.');
-        return;
-      }
+  // Error handling based on response
+  if (res.Message === 'An error has occurred.') {
+    alert('Internal server error. Please try again later.');
+    return;
+  }
 
-      if (res.status === 'NOT') {
-        alert('Submission failed. Please try again later.');
-        return;
-      }
+  if (res.status === 'NOT') {
+    alert('Submission failed. Please try again later.');
+    return;
+  }
 
-      if (res.status === 'Data Insert Successfully') {
-        setCurrentPage(currentPage + 1); return;
-      }
+  if (res.status === 'Data Insert Successfully') {
+setCurrentPage(currentPage + 1);    return;
+  }
 
-      // No need to repeat Toasts here — already shown above
+  // No need to repeat Toasts here — already shown above
 
-    } catch (error) {
-      console.error("Error in CandiantForm1:", error);
-      alert('An unexpected error occurred. Please check your connection and try again.');
-    } finally {
-      setIsloading2(false);
-    }
+} catch (error) {
+  console.error("Error in CandiantForm1:", error);
+  alert('An unexpected error occurred. Please check your connection and try again.');
+} finally {
+  setIsloading2(false);
+}
   }, [
     email,
     name,
@@ -420,25 +418,15 @@ const BasicInfo = () => {
 
   return (
     <View style={styles.main}>
-      {/* KeyboardAwareScrollView सुनिश्चित करता है कि कीबोर्ड इनपुट फील्ड्स को न छुपाए */}
-      <KeyboardAwareScrollView
-        enableOnAndroid={true}
-        extraScrollHeight={100}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView keyboardShouldPersistTaps={"handled"}>
         <View style={styles.container}>
-
-          {/* NAME */}
           <FlotingInput
             label={'Name'}
             onChangeTextCallback={setName}
             value={name}
             editable={false}
-            inputstyle={{ backgroundColor: name ? '#F2FEF6' : undefined }}
+            inputstyle={{ backgroundColor: name && '#F2FEF6' }}
           />
-
-          {/* MOBILE NO & VERIFICATION */}
           <View>
             <FlotingInput
               label={'Mobile No'}
@@ -446,53 +434,73 @@ const BasicInfo = () => {
               value={mobileNo}
               editable={false}
               keyboardType='numeric'
-              inputstyle={{ backgroundColor: mobileNo ? '#F2FEF6' : undefined }}
-              maxLength={10}
+              inputstyle={{ backgroundColor: mobileNo && '#F2FEF6' }}
+              maxLangth={10}
+
             />
-            {mobileNo && mobileNo.length === 10 && (
-              <View style={styles.righticon2}>
-                {verifiedMobile ? (
-                  <View style={[styles.languageEmojiContainer, { backgroundColor: colorConfig.secondaryColor }]}>
+            {mobileNo && mobileNo.length === 10 ? (
+              verifiedMobile ? (
+                <View style={styles.righticon2}>
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      { backgroundColor: colorConfig.secondaryColor } // Only one backgroundColor should be used
+                    ]}
+                  >
                     <CheckSvg />
                   </View>
-                ) : (
-                  <TouchableOpacity onPress={() => handleSendOtp('Mobile')}>
-                    <Text style={styles.VerifiedNo}>{translate("Verify_Now")}</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            )}
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.righticon2}
+                  onPress={() => {
+                    handleSendOtp('Mobile');
+                  }}
+                >
+                  <Text style={styles.VerifiedNo}>
+                    Verify Now
+                  </Text>
+                </TouchableOpacity>
+              )
+            ) : null}
+
           </View>
 
-          {/* OTP MODAL */}
           <OTPModal
             inputCount={4}
+
             setShowOtpModal={setOtpModalVisible}
             disabled={mobileOtp.length !== 4}
             showOtpModal={otpModalVisible}
             setMobileOtp={setMobileOtp}
-            verifyOtp={() => handleVerifyOtp()}
+            verifyOtp={() => {
+              handleVerifyOtp();
+
+            }}
             sendID={sendid}
           />
 
-          {/* EMAIL ID */}
           <FlotingInput
             label={'Email ID'}
             onChangeTextCallback={setEmail}
             value={email}
             editable={false}
-            inputstyle={{ backgroundColor: email ? '#F2FEF6' : undefined }}
+            inputstyle={{ backgroundColor: email && '#F2FEF6' }}
             keyboardType='email-address'
+
           />
 
-          {/* GENDER SELECTION */}
-          <View style={{ position: 'relative' }}>
-            <FlotingInput label={'Select Gender'} value={gender} editable={false} />
-            <View style={[styles.righticon2, { flexDirection: 'row', alignItems: 'center' }]}>
+          <View>
+            <FlotingInput
+              label={'Select Gender'}
+              value={gender}
+              editable={false}
+            />
+            <View style={[styles.righticon2, { flexDirection: 'row', alignItems: 'center', }]}>
               {['Male', 'Female', 'Others'].map((option) => (
                 <TouchableOpacity
                   key={option}
-                  style={[styles.switchRow, { marginLeft: 10 }]}
+                  style={styles.switchRow}
                   onPress={() => setGender(option)}
                 >
                   <Text style={styles.switchText}>{option}</Text>
@@ -502,127 +510,307 @@ const BasicInfo = () => {
             </View>
           </View>
 
-          {/* DATE OF BIRTH */}
           <TouchableOpacity onPress={handleDate}>
-            <View pointerEvents="none">
-              <FlotingInput label={'Date Of Birth'} value={selectedDate} editable={false} />
-            </View>
-            <View style={styles.righticon2}>
+            <FlotingInput
+              label={'Date Of Birth'}
+              value={selectedDate}
+              editable={false}
+            />
+            <View style={[styles.righticon2,]}>
               <Calendarsvg />
             </View>
           </TouchableOpacity>
 
-          {/* ALTERNATIVE MOBILE NO */}
+
+
           <View>
             <FlotingInput
               label={'Alternative Mobile No'}
               onChangeTextCallback={(text) => {
-                const cleanText = text.replace(/[^0-9]/g, "");
-                setAltMobileNo(cleanText);
-                if (cleanText.length === 10) Keyboard.dismiss();
+                setAltMobileNo(text.replace(/[^0-9]/g, ""))
+                if (altmobileNo.length === 10) {
+                  Keyboard.dismiss(); //
+                }
               }}
               value={altmobileNo}
               keyboardType='number-pad'
               maxLength={10}
             />
-            {altmobileNo && altmobileNo.length === 10 && (
-              <View style={styles.righticon2}>
-                {verifiedAlternate ? (
-                  <View style={[styles.languageEmojiContainer, { backgroundColor: colorConfig.secondaryColor }]}>
+            {altmobileNo && altmobileNo.length === 10 ? (
+              verifiedAlternate ? (
+                <View style={styles.righticon2}>
+                  <View
+                    style={[
+                      styles.languageEmojiContainer,
+                      { backgroundColor: colorConfig.secondaryColor }
+                    ]}
+                  >
                     <CheckSvg />
                   </View>
-                ) : (
-                  <TouchableOpacity onPress={() => handleSendOtp('Alternate')}>
-                    <Text style={styles.VerifiedNo}>{translate("Verify_Now")}</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            )}
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.righticon2}
+                  onPress={() => {
+                    handleSendOtp('Alternate'); // ✅ Pass correct type
+                  }}
+                >
+                  <Text style={styles.VerifiedNo}>
+                    Verify Now
+                  </Text>
+                </TouchableOpacity>
+              )
+            ) : null}
+
+
+
           </View>
-
-          {/* DROPDOWN SELECTORS */}
           <TouchableOpacity onPress={() => setIsBottomSheetVisible(true)}>
-            <View pointerEvents="none"><FlotingInput label={'Religion'} value={religion} editable={false} /></View>
-            <View style={styles.righticon2}><OnelineDropdownSvg /></View>
+            <FlotingInput
+              label={'Religion'}
+              onChangeTextCallback={setReligion}
+              value={religion}
+              editable={false}
+            />
+            <View style={styles.righticon2}>
+              <OnelineDropdownSvg />
+            </View>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => setIsVisible(true)}>
-            <View pointerEvents="none"><FlotingInput label={'Blood Group'} value={bloud} editable={false} /></View>
-            <View style={styles.righticon2}><OnelineDropdownSvg /></View>
+
+          <TouchableOpacity onPress={() => { setIsVisible(true) }}>
+            <FlotingInput
+              label={'Blood Group'}
+              value={bloud}
+              editable={false}
+            />
+            <View style={styles.righticon2}>
+              <OnelineDropdownSvg />
+            </View>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => setIsLanguagesVisible(true)}>
-            <View pointerEvents="none"><FlotingInput label={'Mother Tongue'} value={motherTongue} editable={false} /></View>
-            <View style={styles.righticon2}><OnelineDropdownSvg /></View>
+          <TouchableOpacity onPress={() => { setIsLanguagesVisible(true) }}>
+            <FlotingInput
+              label={'Mother Tongue'}
+              onChangeTextCallback={setMotherTongue}
+              value={motherTongue}
+              editable={false}
+            />
+            <View style={styles.righticon2}>
+              <OnelineDropdownSvg />
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => setIsKnowVisible(true)}>
-            <View pointerEvents="none"><FlotingInput label={'Language You Know'} value={knownLanguages.join(', ')} editable={false} /></View>
-            <View style={styles.righticon2}><OnelineDropdownSvg /></View>
-          </TouchableOpacity>
-
-          {/* MARITAL STATUS */}
-          <TouchableOpacity onPress={handlemarital}>
-            <FlotingInput label={'Marital Status'} editable={false} value={maritalStatus ? "Married" : "Single"} />
+            <FlotingInput
+              label={'Language You Know'}
+              value={knownLanguages.join(', ')}  // Display selected languages as comma-separated
+              editable={false}
+            />
             <View style={styles.righticon2}>
-              <View style={[styles.languageEmojiContainer, { backgroundColor: maritalStatus ? colorConfig.secondaryColor : color1 }]}>
+              <OnelineDropdownSvg />
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handlemarital}>
+            <FlotingInput
+              label={'Marital Status'}
+              editable={false}
+            />
+            <View style={styles.righticon2}>
+              <View
+                style={[
+                  styles.languageEmojiContainer,
+                  { backgroundColor: color1 },
+                  maritalStatus && { backgroundColor: colorConfig.secondaryColor }
+                ]}
+              >
                 {maritalStatus && <CheckSvg />}
               </View>
             </View>
           </TouchableOpacity>
 
-          {/* CONDITIONAL SPOUSE & CHILDREN FIELDS */}
+
           {maritalStatus && (
             <>
-              <FlotingInput label={'Spouse Name'} onChangeTextCallback={(t) => setSpouseName(t.replace(/[^a-zA-Z\s]/g, ''))} value={spouseName} />
-              <FlotingInput label={'Spouse Occupation'} onChangeTextCallback={(t) => setSpouseOccupation(t.replace(/[^a-zA-Z\s]/g, ''))} value={spouseOccupation} />
-              <FlotingInput label={'Male Child'} onChangeTextCallback={(t) => setChildrenM(t.replace(/\D/g, ""))} value={childrenM?.toString()} keyboardType='numeric' maxLength={2} />
-              <FlotingInput label={'Female Child'} onChangeTextCallback={(t) => setChildrenF(t.replace(/\D/g, ""))} value={childrenF?.toString()} keyboardType='numeric' maxLength={2} />
+              <FlotingInput
+                label={'Spouse Name'}
+                onChangeTextCallback={(text) => { setSpouseName(text.replace(/[^a-zA-Z]/g, '')) }}
+                value={spouseName}
+
+              />
+              <FlotingInput
+                label={'Spouse Occupation'}
+                onChangeTextCallback={(text) => { setSpouseOccupation(text.replace(/[^a-zA-Z]/g, '')) }}
+                value={spouseOccupation}
+              />
+              <FlotingInput
+                label={'Male Child'}
+                onChangeTextCallback={(text) => {
+                  setChildrenM(text.replace(/\D/g, ""))
+                }
+                }
+                value={(childrenM ?? '').toString()}
+                keyboardType={'numeric'}
+                maxLength={2}
+
+              />
+              <FlotingInput
+                label={'Female Child'}
+                onChangeTextCallback={(text) => {
+                  setChildrenF(text.replace(/\D/g, ""))
+                }
+                }
+                value={(childrenF ?? '').toString()}
+                keyboardType={'numeric'}
+                maxLength={2}
+
+              />
             </>
           )}
+          <FlotingInput label={'Mother Name'}
+            onChangeTextCallback={(text) => { setMotherName(text.replace(/[^a-zA-Z]/g, '')) }}
+            value={motherName} />
+          <FlotingInput label={'Mother Occupation'}
+            onChangeTextCallback={(text) => { setMotherSpouseName(text.replace(/[^a-zA-Z]/g, '')) }}
+            value={motherspouseName} />
+          <FlotingInput label={'Father Name'}
+            onChangeTextCallback={(text) => { setFatherName(text.replace(/[^a-zA-Z]/g, '')) }}
+            value={fatherName}
+          />
+          <FlotingInput label={'Father Occupation'}
+            onChangeTextCallback={(text) => { setFatherSpouseName(text.replace(/[^a-zA-Z]/g, '')) }}
+            value={fatherspouseName} />
 
-          {/* PARENTS INFO */}
-          <FlotingInput label={'Mother Name'} onChangeTextCallback={(t) => setMotherName(t.replace(/[^a-zA-Z\s]/g, ''))} value={motherName} />
-          <FlotingInput label={'Mother Occupation'} onChangeTextCallback={(t) => setMotherSpouseName(t.replace(/[^a-zA-Z\s]/g, ''))} value={motherspouseName} />
-          <FlotingInput label={'Father Name'} onChangeTextCallback={(t) => setFatherName(t.replace(/[^a-zA-Z\s]/g, ''))} value={fatherName} />
-          <FlotingInput label={'Father Occupation'} onChangeTextCallback={(t) => setFatherSpouseName(t.replace(/[^a-zA-Z\s]/g, ''))} value={fatherspouseName} />
+          <DynamicButton title={isLoading2 ?
+           <ActivityIndicator size={'large'} color={colorConfig.labelColor} /> : 'Submit'}
+            onPress={() => {
+              CandiantForm1();
+            }} />
 
-          {/* SUBMIT BUTTON */}
-          <View style={{ marginVertical: 30 }}>
-            <DynamicButton
-              title={isLoading2 ? <ActivityIndicator size={'small'} color={colorConfig.labelColor} /> : 'Submit'}
-              onPress={CandiantForm1}
-            />
-          </View>
+          <BottomSheet isVisible={iscalendarVisible} onBackdropPress={() => setIsCalendarVisible(false)}>
+            <View style={styles.bottomSheetContainer}>
+              <CustomCalendar onDateSelected={handleDateSelected} />
+            </View>
+          </BottomSheet>
 
+          <BottomSheet isVisible={isBottomSheetVisible} onBackdropPress={() => setIsBottomSheetVisible(false)}>
+            <View style={styles.bottomSheetContainer}>
+              <Text style={[styles.header, { backgroundColor: colorConfig.secondaryColor }]}>
+                Select Your Religion
+              </Text>
+              <FlashList
+                data={Religions}
+                keyExtractor={(item) => item}
+                renderItem={({ item }) => (
+                  <TouchableOpacity style={styles.religionItem} onPress={() => onSelectReligion(item)}>
+                    <View
+                      style={[
+                        styles.languageEmojiContainer,
+                        {
+                          backgroundColor: religion === (item)
+                            ? colorConfig.secondaryColor
+                            : color1,
+                          marginRight: wScale(20),
+                        }
+                      ]}
+                    >
+                      {religion === item && <CheckSvg />}
+                    </View>
+
+                    <Text style={styles.languageText}>
+                      {item}</Text>
+                  </TouchableOpacity>
+                )}
+              />
+            </View>
+          </BottomSheet>
+
+          <BottomSheet isVisible={isLanguagesVisible} onBackdropPress={() => setIsLanguagesVisible(false)}>
+            <View style={[styles.bottomSheetContainer, { height: SCREEN_WIDTH / .9 }]}>
+              <Text style={[styles.header, { backgroundColor: colorConfig.secondaryColor }]}>
+                Select Your Language
+              </Text>
+              <FlashList
+                data={Languages}
+                keyExtractor={(item) => item}
+                renderItem={({ item }) => (
+                  <TouchableOpacity style={styles.religionItem} onPress={() => onSelectLang(item)}>
+                    <View
+                      style={[styles.languageEmojiContainer, { backgroundColor: color1, marginRight: wScale(20), },
+                      { backgroundColor: motherTongue === item && colorConfig.secondaryColor }
+                      ]}
+                    >
+                      {motherTongue === item && <CheckSvg />}
+                    </View>
+                    <Text style={styles.languageText}>{item}</Text>
+                  </TouchableOpacity>
+                )}
+              />
+            </View>
+          </BottomSheet>
+
+          <BottomSheet isVisible={isknowVisible} onBackdropPress={() => setIsKnowVisible(false)}>
+            <View style={[styles.bottomSheetContainer, { height: SCREEN_WIDTH / .9 }]}>
+              <Text style={[styles.header, { backgroundColor: colorConfig.secondaryColor }]}>
+                Select Languages You Know
+              </Text>
+              <FlashList
+                data={Languages}
+                keyExtractor={(item) => item}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={styles.religionItem}
+                    onPress={() => onKnowLang(item)}>
+                    <View
+                      style={[
+                        styles.languageEmojiContainer,
+                        {
+                          backgroundColor: knownLanguages.includes(item)
+                            ? colorConfig.secondaryColor
+                            : color1,
+                          marginRight: wScale(20),
+                        }
+                      ]}
+                    >
+                      {knownLanguages.includes(item) && <CheckSvg />}
+                    </View>
+
+                    <Text style={styles.languageText}>
+                      {item}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              />
+            </View>
+          </BottomSheet>
+
+          <BottomSheet isVisible={isVisible} onBackdropPress={() => setIsVisible(false)}>
+            <View style={[styles.bottomSheetContainer, { height: SCREEN_WIDTH / .9 }]}>
+              <Text style={[styles.header, { backgroundColor: colorConfig.secondaryColor }]}>
+                Select Your Blood Group
+              </Text>
+              <FlashList
+                data={bloodGroups}
+                keyExtractor={(item) => item}
+                renderItem={({ item }) => (
+                  <TouchableOpacity style={styles.religionItem} onPress={() => onSelectBloud(item)}>
+                    <View
+                      style={[styles.languageEmojiContainer, { backgroundColor: color1, marginRight: wScale(20), },
+                      { backgroundColor: bloud === item && colorConfig.secondaryColor }
+                      ]}
+                    >
+
+                      {bloud === item && <CheckSvg />}
+                    </View>
+                    <Text style={styles.languageText}>{item}</Text>
+                  </TouchableOpacity>
+                )}
+              />
+            </View>
+          </BottomSheet>
         </View>
-      </KeyboardAwareScrollView>
-
-      {/* LOADER & BOTTOMSHEETS */}
-      {isLoading && <ShowLoader />}
-
-      {/* BottomSheet: Calendar */}
-      <BottomSheet isVisible={iscalendarVisible} onBackdropPress={() => setIsCalendarVisible(false)}>
-        <View style={styles.bottomSheetContainer}><CustomCalendar onDateSelected={handleDateSelected} /></View>
-      </BottomSheet>
-
-      {/* BottomSheet: Religion */}
-      <BottomSheet isVisible={isBottomSheetVisible} onBackdropPress={() => setIsBottomSheetVisible(false)}>
-        <View style={styles.bottomSheetContainer}>
-          <Text style={[styles.header, { backgroundColor: colorConfig.secondaryColor }]}>{translate("Select_Your_Religion")}</Text>
-          <FlashList data={Religions} keyExtractor={(i) => i} renderItem={({ item }) => (
-            <TouchableOpacity style={styles.religionItem} onPress={() => onSelectReligion(item)}>
-              <View style={[styles.languageEmojiContainer, { backgroundColor: religion === item ? colorConfig.secondaryColor : color1, marginRight: 20 }]}>
-                {religion === item && <CheckSvg />}
-              </View>
-              <Text style={styles.languageText}>{item}</Text>
-            </TouchableOpacity>
-          )} />
-        </View>
-      </BottomSheet>
-
-      {/* (इसी तरह बाकी BottomSheets जैसे Languages और Blood Group को भी रखें) */}
-
+        {isLoading && <ShowLoader />}
+      </ScrollView>
     </View>
   );
 };

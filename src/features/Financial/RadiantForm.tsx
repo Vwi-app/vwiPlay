@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unstable-nested-components */
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput, StyleSheet, ScrollView, FlatList, Modal,Image, Button, PermissionsAndroid, Platform } from 'react-native';
 import { hScale } from '../../utils/styles/dimensions';
@@ -453,18 +454,7 @@ const BankSecc = () =>{
           
         
           
-          //   const pickImage = () => {
-          //     ImagePicker.showImagePicker({ mediaType: 'photo' }, (response) => {
-          //       if (response.didCancel) {
-          //         console.log('User cancelled image picker');
-          //       } else if (response.error) {
-          //         console.log('ImagePicker Error: ', response.error);
-          //       } else {
-          //         const source = { uri: response.uri };
-          //         setImage(source);
-          //       }
-          //     });
-          //   };
+   
           
             return (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

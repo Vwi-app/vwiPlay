@@ -12,7 +12,6 @@ import { BottomSheet } from "@rneui/base";
 import CustomCalendar from "../../../components/Calender";
 import ShowLoader from "../../../components/ShowLoder";
 import { RadiantContext } from "./RadiantContext";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 const Qualification = () => {
   const { colorConfig } = useSelector((state: RootState) => state.userInfo);
@@ -256,27 +255,15 @@ const Qualification = () => {
   };
 
 
-
   return (
     <View style={styles.main}>
-      <KeyboardAwareScrollView
-        enableOnAndroid={true}
-        extraScrollHeight={100}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView keyboardShouldPersistTaps={"handled"}>
         <View style={styles.container}>
           {qualifications.map((qualification, index) => {
-            // यहाँ आप validation errors का उपयोग UI में एरर दिखाने के लिए कर सकते हैं
             const { errors } = validateQualification(qualification);
 
             return (
-              <View key={qualification.id} style={styles.qualificationBlock}>
-                {/* Qualification Header */}
-                <Text style={[styles.related, { color: colorConfig.secondaryColor, marginBottom: 10 }]}>
-                  Qualification #{index + 1}
-                </Text>
-
+              <View key={qualification.id}>
                 <FlotingInput
                   label="Course*"
                   onChangeTextCallback={(text) =>
@@ -292,46 +279,38 @@ const Qualification = () => {
                   }
                   value={qualification.specialization}
                 />
-
-                {/* Date Selection: From Date */}
                 <TouchableOpacity onPress={() => openCalendar(qualification.id, "fromDate")}>
-                  <View pointerEvents="none">
-                    <FlotingInput
-                      label="From Date*"
-                      value={qualification.fromDate}
-                      editable={false}
-                    />
-                  </View>
+                  <FlotingInput
+                    label="From Date*"
+                    value={qualification.fromDate}
+                    editable={false}
+                  />
                   <View style={styles.righticon2}>
                     <Calendarsvg />
                   </View>
                 </TouchableOpacity>
 
-                {/* Date Selection: To Date */}
                 <TouchableOpacity onPress={() => openCalendar(qualification.id, "toDate")}>
-                  <View pointerEvents="none">
-                    <FlotingInput
-                      label="To Date*"
-                      value={qualification.toDate}
-                      editable={false}
-                    />
-                  </View>
+                  <FlotingInput
+                    label="To Date*"
+                    value={qualification.toDate}
+                    editable={false}
+                  />
                   <View style={styles.righticon2}>
                     <Calendarsvg />
                   </View>
                 </TouchableOpacity>
-
                 <FlotingInput
                   label="Percentage*"
                   onChangeTextCallback={(text) => handleInputChange(qualification.id, "percentage", text)}
                   value={qualification.percentage}
                   keyboardType="decimal-pad"
                   maxLength={6}
-                  // Selection logic को थोड़ा और स्टेबल बनाया गया है
-                  selection={qualification.percentage ? {
-                    start: qualification.percentage.length,
-                    end: qualification.percentage.length
-                  } : undefined}
+                  selection={{
+                    start: (qualification.percentage || "").length - 1,
+                    end: (qualification.percentage || "").length - 1
+                  }}
+
                 />
 
                 <FlotingInput
@@ -341,8 +320,6 @@ const Qualification = () => {
                   }
                   value={qualification.boardOrUniversity}
                 />
-
-                {/* Remove Button: सिर्फ पहले इंडेक्स को छोड़कर बाकी सब पर दिखेगा */}
                 {index > 0 && (
                   <DynamicButton
                     title="Remove Qualification"
@@ -350,34 +327,27 @@ const Qualification = () => {
                     styleoveride={styles.removeButton}
                   />
                 )}
-                
-                {/* Separator Line */}
-                <View style={{ height: 1, backgroundColor: '#eee', marginVertical: 15 }} />
+
+                <Text style={[styles.related, { color: colorConfig.secondaryColor }]}>
+                  Other Qualification details
+                </Text>
               </View>
             );
           })}
 
-          {/* Add More Section */}
           <DynamicButton
-            title="+ Add Other Qualification"
+            title="Add Other Qualification"
             onPress={addQualification}
-            styleoveride={{ backgroundColor: 'transparent', borderWidth: 1, borderColor: colorConfig.secondaryColor }}
-            textStyleOverride={{ color: colorConfig.secondaryColor }}
           />
 
-          <View style={{ marginBottom: hScale(25) }} />
+          <View style={{ marginBottom: hScale(15) }} />
 
-          {/* Final Submit */}
           <DynamicButton
-            title={isLoading2 ? <ActivityIndicator size={'small'} color={colorConfig.labelColor} /> : "Submit"}
+            title={isLoading2 ? <ActivityIndicator size={'large'} color={colorConfig.labelColor} /> : "Submit"}
             onPress={handleSubmit}
           />
         </View>
-
-        {/* BottomSheet for Calendar */}
-        <BottomSheet 
-        
-          animationType="fade"  
+        <BottomSheet
           onBackdropPress={() => setIsCalendarVisible(false)}
           isVisible={iscalendarVisible}
         >
@@ -385,11 +355,9 @@ const Qualification = () => {
             <CustomCalendar onDateSelected={handleDateSelected} />
           </View>
         </BottomSheet>
+        {isLoading && <ShowLoader />}
 
-      </KeyboardAwareScrollView>
-
-      {/* Global Loaders */}
-      {isLoading && <ShowLoader />}
+      </ScrollView>
     </View>
   );
 };

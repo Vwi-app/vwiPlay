@@ -5,14 +5,16 @@ export const APP_URLS = {
   retailerlist: 'api/data/retailer_list',
   LoginDetailsRetailer: 'Retailer/api/data/LoginDetailsRetailer',
   LoginDetailsDealer: 'api/data/LoginDetails',
-  baseapiurl: 'http://native.stdigipe.in/',
-  baseWebUrl: 'stdigipe.in/',
-  AppName: 'Maxus Pay',
+  baseapiurl: 'http://native.ssvcms.in/',
+  baseWebUrl: 'ssvcms.in/',
+  AppName: 'Ssv Cms',
+  app_logo:'ssvcms.png',
+  cms_logo:'radiant.png',
   DownloadAPK: '/Home/DownloadAPK',
   recentTx: 'Retailer/api/data/_Recent_Transaction?topentry=',
   // baseWebUrl:'http://divyanshipay.co.in/',
   current_version: 'Common/api/data/Check_Android_Current_Version?vs_no=7',
-  version: '1.0.0',
+  version: '2.0.4',
   AepsBankInfo: 'AEPS/api/data/AepsBankInfo',
   daywisecommsofuser: 'Money/api/Money/daywisecommsofuser',
   ExtracommReport: 'Money/api/Money/ExtracommReport',
@@ -330,6 +332,36 @@ export const APP_URLS = {
   InsertRadiantClientInformation_BYShopid: 'api/Radiant/InsertRadiantClientInformation_BYShopid?',
   PartialCashPickupsubmitlist: 'api/RadiantCash/PartialCashPickupsubmitlist?',
   getcmsSectionImages: 'api/SVG/CmsServices',
+  HolidayRequest: 'api/Radiant/HolidayRequest',
+  AadhaarPanCheck: 'api/Radiant/Aadharpancheck',
+  VerifyAadhaar: 'api/Radiant/verifyaadhar',       // ?AadharCard= GET param
+  VerifyAadhaarOTP: 'api/Radiant/verifyaadharOTP',    // ?Clientid=&TXNID=&OTP=&AadharCard=
+  EmailVerify: 'api/Radiant/EmailVerify',
+  EmailVerifyOTP: 'api/Radiant/EmailVerifyOTP',
+  VerifyPanCard: 'api/Radiant/VerifyPanCard?',
+  ShowForm1: 'api/Radiant/ShowForm1',
+  InsertForm1UpdateJson: 'api/Radiant/InsertForm1Update',
+  ShowForm2: 'api/Radiant/ShowForm2',
+  InsertForm2Update: 'api/Radiant/InsertForm2Update',
+  ShowForm3: 'api/Radiant/ShowForm3',
+  InsertForm3Update: 'api/Radiant/RadiantCandiantForm3',
+  ShowForm4: 'api/Radiant/ShowForm4',
+  InsertForm4Update: 'api/Radiant/InsertForm4Update',
+  ShowForm6: 'api/Radiant/ShowForm6',
+  InsertForm6Update: 'api/Radiant/InsertForm6Update',
+  ShowForm5: 'api/Radiant/ShowForm5',
+  InsertForm5Update: 'api/Radiant/InsertForm5Update',
+  ShowForm7: 'api/Radiant/ShowForm7',
+  InsertForm7Update: 'api/Radiant/InsertForm7Update',
+  ShowForm8: 'api/Radiant/ShowForm8',
+  InsertForm8Update: 'api/Radiant/InsertForm8Update',
+  ShowForm9: 'api/Radiant/ShowForm9',
+  InsertForm9Update: 'api/Radiant/InsertForm9Update',
+  AccountVerify: 'api/Radiant/AccountVerify',
+  RadiantFormALLStatus: 'api/Radiant/RadiantFormALLStatus'
 };
+export const IMAGE_BASE_URL = 'https://cdn.jsdelivr.net/gh/Vwi-app/vwiImages@main/';
 
-export const IMAGE_BASE_URL = "https://cdn.jsdelivr.net/gh/rndeveloper1211/vwiImages@main/";
+const formatted = APP_URLS.AppName.toLowerCase().replace(/\s+/g, '');
+export const logoUrl = `${IMAGE_BASE_URL}${formatted}.png`;
+

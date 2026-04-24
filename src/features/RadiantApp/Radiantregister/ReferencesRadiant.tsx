@@ -1,4 +1,3 @@
-import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import {
   View,
@@ -20,10 +19,10 @@ import { RootState } from "../../../reduxUtils/store";
 import LottieView from "lottie-react-native";
 import { APP_URLS } from "../../../utils/network/urls";
 import useAxiosHook from "../../../utils/network/AxiosClient";
+import { launchCamera, launchImageLibrary } from "react-native-image-picker";
 import ImagePreviewModal from "./ImagePreviewModal";
 import { RadiantContext } from "./RadiantContext";
 import ShowLoader from "../../../components/ShowLoder";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 
 const ReferencesRadiant = () => {
   const { colorConfig } = useSelector((state: RootState) => state.userInfo);
@@ -191,25 +190,15 @@ const ReferencesRadiant = () => {
     }
   };
 
-return (
+  return (
     <View style={styles.main}>
-      {/* ScrollView की जगह KeyboardAwareScrollView का उपयोग कीबोर्ड ओवरलैप से बचने के लिए */}
-      <KeyboardAwareScrollView
-        enableOnAndroid={true}
-        extraScrollHeight={100}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView>
         <View style={styles.container}>
-          {/* --- Reference 1 Information --- */}
-          <Text style={[styles.related, { color: colorConfig.secondaryColor, marginBottom: 10 }]}>{translate("Reference_1_Information")}</Text>
-
           <FlotingInput
             label={'Name'}
             onChangeTextCallback={(text) => { setName(text.replace(/[^a-zA-Z\s]/g, '')) }}
             value={name}
           />
-          
           <FlotingInput
             label={'Mobile No.'}
             onChangeTextCallback={(text) => { setMobileNo(text.replace(/\D/g, "")) }}
@@ -217,40 +206,38 @@ return (
             keyboardType="phone-pad"
             maxLength={10}
           />
-          
           <FlotingInput
             label={'Email'}
+
             onChangeTextCallback={handleEmailChange}
             error={emailError}
+
             value={email}
             keyboardType="email-address"
-            autoCapitalize="none"
+
           />
-          
           <FlotingInput
             label={'Address'}
-            onChangeTextCallback={(text) => { setAddress(text) }} // एड्रेस में नंबर और स्पेशल कैरेक्टर्स हो सकते हैं, इसलिए regex हटाया
+            onChangeTextCallback={(text) => { setAddress(text.replace(/[^a-zA-Z\s]/g, '')) }}
             value={address}
             multiline={true}
           />
-          
           <FlotingInput
             label={'Designation'}
             onChangeTextCallback={(text) => { setDesignation(text.replace(/[^a-zA-Z\s]/g, '')) }}
             value={designation}
           />
 
-          {/* --- Reference 2 Information --- */}
-          <View style={{ marginTop: 20 }}>
-            <Text style={[styles.related, { color: colorConfig.secondaryColor, marginBottom: 10 }]}>{translate("References_2_Information")}</Text>
-          </View>
+          <Text style={[styles.related, { color: colorConfig.secondaryColor }]}>
+            References 2 Information
+          </Text>
 
           <FlotingInput
             label={'Name'}
             onChangeTextCallback={(text) => { setName2(text.replace(/[^a-zA-Z\s]/g, '')) }}
+
             value={name2}
           />
-          
           <FlotingInput
             label={'Mobile No.'}
             onChangeTextCallback={(text) => { setMobileNo2(text.replace(/\D/g, "")) }}
@@ -258,46 +245,34 @@ return (
             keyboardType="phone-pad"
             maxLength={10}
           />
-          
           <FlotingInput
             label={'Email'}
             onChangeTextCallback={handleEmailChange2}
             value={email2}
-            error={emailError2} // यहाँ सुनिश्चित करें कि emailError2 स्टेट मौजूद है
+            error={emailError}
+
             keyboardType="email-address"
-            autoCapitalize="none"
           />
-          
           <FlotingInput
             label={'Address'}
-            onChangeTextCallback={(text) => { setAddress2(text) }}
+            onChangeTextCallback={(text) => { setAddress2(text.replace(/[^a-zA-Z\s]/g, '')) }}
             value={address2}
             multiline={true}
           />
-          
           <FlotingInput
             label={'Designation'}
             onChangeTextCallback={(text) => { setDesignation2(text.replace(/[^a-zA-Z\s]/g, '')) }}
             value={designation2}
           />
 
-          {/* --- Submit Button Section --- */}
-          <View style={{ marginVertical: 30 }}>
-            <DynamicButton
-              title={isLoading2 ? (
-                <ActivityIndicator size={'small'} color={colorConfig.labelColor} />
-              ) : (
-                'Submit'
-              )} 
-              onPress={CandiantForm}
-            />
-          </View>
+
+          <DynamicButton
+            title={isLoading2 ? <ActivityIndicator size={'large'} color={colorConfig.labelColor} /> : 'Submit'} onPress={CandiantForm}
+          />
+          {isLoading && <ShowLoader />}
 
         </View>
-      </KeyboardAwareScrollView>
-
-      {/* Full Screen Loader */}
-      {isLoading && <ShowLoader />}
+      </ScrollView>
     </View>
   );
 };

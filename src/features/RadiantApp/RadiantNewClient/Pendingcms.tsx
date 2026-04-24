@@ -6,13 +6,14 @@ import { Button } from 'react-native-paper';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../reduxUtils/store';
 import { hScale, wScale } from '../../../utils/styles/dimensions';
-import { APP_URLS, IMAGE_BASE_URL } from '../../../utils/network/urls';
+import { APP_URLS } from '../../../utils/network/urls';
 import useAxiosHook from '../../../utils/network/AxiosClient';
 import BackSvg from '../../drawer/svgimgcomponents/BackSvg';
 import DocPaddingSvg from '../../drawer/svgimgcomponents/DocPaddingSvg';
 import LocationSvg from '../../drawer/svgimgcomponents/LocationSvg';
 import PaddingSvg2 from '../../drawer/svgimgcomponents/PaddingSvg2';
 import FastImage from "react-native-fast-image";
+import { getImageSource } from "../../../utils/network/NetWorkImages";
 
 
 const Pendingcms = () => {
@@ -80,8 +81,7 @@ const Pendingcms = () => {
     <View style={{ flex: 1 }}>
       <View style={[styles.topcontainer]}>
         <FastImage
-          // source={require('../../../../assets/images/radiant.png')}
-          source={{uri:IMAGE_BASE_URL + 'radiant.png'}}
+          source={getImageSource(`${APP_URLS.cms_logo}`)}
           style={styles.imgstyle}
           resizeMode="contain"
         />

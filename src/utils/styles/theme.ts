@@ -1,6 +1,8 @@
 import {Platform} from 'react-native';
 import {hasDynamicIsland} from 'react-native-device-info';
 import {hScale, wScale} from './dimensions';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../reduxUtils/store';
 
 export const SPACING = wScale(20);
 export const SPACING_24 = wScale(24);
@@ -228,4 +230,15 @@ export const FontFamily = {
   italic: 'AvenirNextLTPro-It',
   charmonmanRegular: 'Charmonman-Regular',
   aspireCategory: Platform.OS === 'ios' ? 'icomoon' : 'Aspire-Category',
+};
+
+
+
+export const useColorsOfApi = () => {
+  const { colorConfig } = useSelector((state: RootState) => state.userInfo);
+
+  return {
+    primary: colorConfig?.primaryColor ?? '#00C460',
+    secondary: colorConfig?.secondaryColor ?? '#01AD54',
+  };
 };

@@ -7,10 +7,11 @@ import { hScale, wScale } from '../../../utils/styles/dimensions';
 import CheckBalSvg from '../../drawer/svgimgcomponents/CheckBlreporSvg';
 import CheckSvg from '../../drawer/svgimgcomponents/CheckSvg';
 import FastImage from 'react-native-fast-image';
-import { IMAGE_BASE_URL } from '../../../utils/network/urls';
+import { getImageSource } from '../../../utils/network/NetWorkImages';
+import { APP_URLS } from '../../../utils/network/urls';
 
 const CmsAcHeader = ({ onPress1, onPress2, Selected, Unselected, tabButtonstyle, tabTextstyle }) => {
-  const { colorConfig } = useSelector((State: RootState) => State.userInfo)
+  const { colorConfig } = useSelector((State: RootState) => State.userInfo);
   const [selectedTab, setSelectedTab] = useState(1);
 
   const handleTabPress = tabNumber => {
@@ -24,7 +25,11 @@ const CmsAcHeader = ({ onPress1, onPress2, Selected, Unselected, tabButtonstyle,
 
   return (
     <View style={[styles.container,{borderColor:colorConfig.secondaryColor}]}>
-      <FastImage style={styles.toimg} source={{uri:IMAGE_BASE_URL+'radiant.png'}} resizeMode='contain' />
+      <FastImage style={styles.toimg}
+
+                source={getImageSource(`${APP_URLS.cms_logo}`)}
+
+      resizeMode="contain" />
 
       <TouchableOpacity
         style={[
@@ -77,28 +82,28 @@ const styles = StyleSheet.create({
     borderWidth:2,
     paddingHorizontal:wScale(2),
     paddingVertical:hScale(5),
-    borderRadius:5
+    borderRadius:5,
   },
   tabButton: {
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingVertical: hScale(10),
-    borderWidth: wScale(.5),
+    borderWidth: wScale(0.5),
     borderRadius: 100,
-    width: "38%",
+    width: '38%',
     flexDirection: 'row-reverse',
     paddingHorizontal: wScale(5),
 
   },
   selectedTabtext: {
-    color: '#fff'
+    color: '#fff',
   },
   unselectedTab: {
   },
   tabText: {
     fontSize: wScale(15),
     fontWeight: 'bold',
-    color: '#000'
+    color: '#000',
   },
   rightbutn: {
     borderWidth: wScale(1),
@@ -115,12 +120,12 @@ const styles = StyleSheet.create({
   selectedButtonText: {
     fontWeight: 'bold',
     color: '#fff',
-    fontSize: wScale(13)
+    fontSize: wScale(13),
   },
   toimg: {
     width: wScale(80),
     height: wScale(80),
-    elevation: 5
+    elevation: 5,
   },
 });
 

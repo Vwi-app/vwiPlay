@@ -11,8 +11,9 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../reduxUtils/store';
 import BackSvg from '../../drawer/svgimgcomponents/BackSvg';
 import { Button } from 'react-native-paper';
-import { IMAGE_BASE_URL } from "../../../utils/network/urls";
 import FastImage from "react-native-fast-image";
+import { getImageSource } from "../../../utils/network/NetWorkImages";
+import { APP_URLS } from "../../../utils/network/urls";
 
 const Requirementscms = () => {
   const { colorConfig, userId } = useSelector((state: RootState) => state.userInfo);
@@ -54,9 +55,9 @@ const Requirementscms = () => {
   return (
     <View style={{ flex: 1 }}>
       <View style={[styles.topcontainer,]}>
-    <FastImage
-          // source={require('../../../../assets/images/radiant.png')}
-          source={{uri:IMAGE_BASE_URL + 'radiant.png'}}
+        <FastImage 
+        
+                source={getImageSource(`${APP_URLS.cms_logo}`)}
           style={styles.imgstyle}
           resizeMode="contain" />
         <View style={styles.column}>

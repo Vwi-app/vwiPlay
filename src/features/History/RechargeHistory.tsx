@@ -114,7 +114,7 @@ const RechargeHistory = ({ route }) => {
 
       await Share.open({
         message: translate(
-          `key_hiiams_47 ${APP_URLS.AppName} App.`,
+          translate(`key_hiiams_47 ${APP_URLS.AppName} App.`),
         ),
         url: uri,
         filename: filename,

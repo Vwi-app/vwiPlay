@@ -1,3 +1,4 @@
+/* eslint-disable no-unreachable */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -27,15 +28,13 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { translate } from '../../utils/languageUtils/I18n';
 import LinearGradient from 'react-native-linear-gradient';
 import { hScale, wScale } from '../../utils/styles/dimensions';
-import FastImage from 'react-native-fast-image';
-
 import {
   ALERT_TYPE,
   Dialog,
 } from 'react-native-alert-notification';
 import messaging from '@react-native-firebase/messaging';
 
-import { APP_URLS, IMAGE_BASE_URL } from '../../utils/network/urls';
+import { APP_URLS, IMAGE_BASE_URL, logoUrl } from '../../utils/network/urls';
 import {
   setAuthToken,
   setColorConfig,
@@ -68,13 +67,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import LanguageButton from '../../components/LanguageButton';
 import CheckSvg from '../drawer/svgimgcomponents/CheckSvg';
-import SmartIcon from '../../components/svgToPngUrl';
-
+import FastImage from 'react-native-fast-image';
+import { getImageSource } from '../../utils/network/NetWorkImages';
 const LoginScreen = () => {
-  const { colorConfig, Loc_Data, deviceInfo, signUpId,signUpPassword} = useSelector((state: RootState) => state.userInfo);
+  const { colorConfig, Loc_Data, deviceInfo, signUpId, signUpPassword } = useSelector((state: RootState) => state.userInfo);
   const [modalVisible, setModalVisible] = useState(false)
-  const [userEmail, setUserEmail] = useState(signUpId || '9370521211');
-  const [userPassword, setUserPassword] = useState( signUpPassword || '521211');
+  const [userEmail, setUserEmail] = useState(signUpId || '6262256013');
+  const [userPassword, setUserPassword] = useState(signUpPassword || '38683648');
   const [mobileNumber, setMobileNumber] = useState('7414088555');
   const [uniqueId, setUniqueId] = useState('');
   const [modelNumber, setModelNumber] = useState('');
@@ -214,7 +213,7 @@ const LoginScreen = () => {
         }
         await checkNotificationPermission()
       } catch (error) {
-        Alert.alert('Error', error.message || 'An error occurred while initializing the app. Please try again.');
+        Alert.alert('Error', 'There was an issue fetching the data. Please try again.');
       } finally {
         setLoading(false);
       }
@@ -278,134 +277,651 @@ const LoginScreen = () => {
 
   const [iswritelog, setisWriteLog] = useState(false)
 
-const onPressLogin = useCallback(async (otp) => {
-  const uniqueId = 'DEBUG_OPPO';
-  Keyboard.dismiss();
-  setIsLoading(true);
-  let debugRole = 'NOT_SET';
-  let debugMsg = 'INITIAL_STATE';
+  // ✅ F8888888888888888888888888888888888888888888888888888888888888888888888888ile level (global for this file)
+  // ================== DEBUG SETUP (TOP OF FILE) ==================
 
-  try {
-   // await appendLog(iswritelog, "--- START LOGIN PROCESS ---", uniqueId);
-    setShowOtpModal(false);
+  let debugJson = {
+    startTime: '',
+    timeline: []
+  };
 
-    const net = (await getCarrier()) || 'wifi/net';
-
-    const rawData = [
-      safeValue(userEmail), safeValue(userPassword), otp, safeValue(mobileNumber),
-      safeValue(deviceInfo?.buildId), safeValue(deviceInfo?.uniqueId),
-      safeValue(Loc_Data?.latitude), safeValue(Loc_Data?.longitude),
-      safeValue(deviceInfo?.modelNumber), safeValue(deviceInfo?.brand),
-      safeValue(deviceInfo?.ipAddress), safeValue(deviceInfo?.address),
-      safeValue(deviceInfo?.city), safeValue(deviceInfo?.postalCode), safeValue(net)
-    ];
-
-    const encryption = encrypt(rawData);
-    if (!encryption) throw new Error('Encryption Object is null');
-    if (!encryption?.encryptedData || encryption.encryptedData.length < 15)
-      throw new Error('Incomplete Encrypted Data');
-
-    const loginData = {
-      UserName: encryption.encryptedData[0],
-      Password: encryption.encryptedData[1],
-      'X-OTP': encryption.encryptedData[2],
-      Mobile: encryption.encryptedData[3],
-      Imei: encryption.encryptedData[4],
-      Devicetoken: encryption.encryptedData[5],
-      Latitude: encryption.encryptedData[6],
-      Longitude: encryption.encryptedData[7],
-      ModelNo: encryption.encryptedData[8],
-      BrandName: encryption.encryptedData[9],
-      IPAddress: encryption.encryptedData[10],
-      City: encryption.encryptedData[11],
-      Address: encryption.encryptedData[12],
-      PostalCode: encryption.encryptedData[13],
-      InternetTYPE: encryption.encryptedData[14],
-      grant_type: 'password',
+  const initDebug = () => {
+    debugJson = {
+      startTime: new Date().toISOString(),
+      timeline: []
     };
+  };
 
-    const config = {
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Authorization: 'bearer',
-        value1: encryption.keyEncode,
-        value2: encryption.ivEncode,
-      },
-    };
+  const addDebugStep = (
+    step,
+    {
+      status = 'SUCCESS',
+      message = '',
+      data = {},
+      error = null
+    } = {}
+  ) => {
 
-    // ─── API Call ────────────────────────────────────────────────
-    let response;
+    debugJson.timeline.push({
+      step,
+      status,
+      message,
+      data,
+      error,
+      time: new Date().toISOString()
+    });
+  };
+
+  const getDebugJson = () => debugJson;
+
+  /* ================== STORAGE ================== */
+
+  const saveDebugToStorage = async (debugData) => {
     try {
-      response = await post({ url: APP_URLS.getToken, data: loginData, config });
-   ///   await appendLog(iswritelog, `RAW_RESPONSE: ${JSON.stringify(response)}`, uniqueId);
-    } catch (networkError) {
-      debugRole = 'NETWORK_ERROR';
-      debugMsg = networkError?.message || 'Network request failed';
-      Alert.alert('Network Error', 'Internet connection check karein aur dobara try karein.');
+      await AsyncStorage.setItem(
+        'LOGIN_DEBUG',
+        JSON.stringify(debugData)
+      );
+      console.log('✅ Debug saved in storage');
+    } catch (e) {
+      console.log('❌ Save debug failed', e);
+    }
+  };
+
+  const getDebugFromStorage = async () => {
+    try {
+      const data = await AsyncStorage.getItem('LOGIN_DEBUG');
+
+      if (data) {
+        return JSON.parse(data);
+      }
+
+      return null;
+    } catch (e) {
+      console.log('❌ Read debug failed', e);
+      return null;
+    }
+  };
+
+  /* ================== LOGIN FUNCTION ================== */
+
+  const onPressLogin = useCallback(async (otp) => {
+
+    initDebug(); // 🔥 हर बार reset
+
+    Keyboard.dismiss();
+    setIsLoading(true);
+
+    let role = '';
+    let msg = '';
+
+    try {
+
+      /* ---------------- INIT ---------------- */
+      addDebugStep('INIT', { message: 'Login started' });
+
+      setShowOtpModal(false);
+      addDebugStep('OTP_MODAL_CLOSED');
+
+      /* ---------------- NETWORK ---------------- */
+      let net = 'unknown';
+
+      try {
+        net = (await getCarrier()) || 'wifi/net';
+
+        addDebugStep('NETWORK_DETECTED', {
+          data: { net }
+        });
+
+      } catch (e) {
+        addDebugStep('NETWORK_FAILED', {
+          status: 'ERROR',
+          message: 'Network detect failed',
+          error: e?.message
+        });
+      }
+
+      /* ---------------- ENCRYPTION ---------------- */
+      const encryption = encrypt([
+        userEmail,
+        userPassword,
+        otp,
+        mobileNumber,
+        deviceInfo?.buildId,
+        deviceInfo?.uniqueId,
+        Loc_Data?.latitude,
+        Loc_Data?.longitude,
+        deviceInfo?.modelNumber,
+        deviceInfo?.brand,
+        deviceInfo?.ipAddress,
+        deviceInfo?.address,
+        deviceInfo?.city,
+        deviceInfo?.postalCode,
+        net
+      ]);
+
+      if (!encryption?.encryptedData || encryption.encryptedData.length < 15) {
+
+        addDebugStep('ENCRYPTION_FAILED', {
+          status: 'ERROR',
+          message: 'Encryption failed',
+          data: encryption
+        });
+
+        throw new Error('Encryption failed');
+      }
+
+      addDebugStep('ENCRYPTION_SUCCESS');
+
+      /* ---------------- PAYLOAD ---------------- */
+      const loginData = {
+        UserName: encryption.encryptedData[0],
+        Password: encryption.encryptedData[1],
+        'X-OTP': encryption.encryptedData[2],
+        Mobile: encryption.encryptedData[3],
+        Imei: encryption.encryptedData[4],
+        Devicetoken: encryption.encryptedData[5],
+        Latitude: encryption.encryptedData[6],
+        Longitude: encryption.encryptedData[7],
+        ModelNo: encryption.encryptedData[8],
+        BrandName: encryption.encryptedData[9],
+        IPAddress: encryption.encryptedData[10],
+        City: encryption.encryptedData[11],
+        Address: encryption.encryptedData[12],
+        PostalCode: encryption.encryptedData[13],
+        InternetTYPE: encryption.encryptedData[14],
+        grant_type: 'password',
+      };
+
+      addDebugStep('PAYLOAD_READY', {
+        data: { keys: Object.keys(loginData) }
+      });
+
+      /* ---------------- API CALL ---------------- */
+      addDebugStep('API_CALL_STARTED');
+
+      const responseRaw = await post({
+        url: APP_URLS.getToken,
+        data: loginData,
+        config: {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: 'bearer',
+            value1: encryption.keyEncode,
+            value2: encryption.ivEncode,
+          },
+        },
+      });
+
+      const response = responseRaw?.data ?? responseRaw ?? {};
+
+      addDebugStep('API_RESPONSE', {
+        data: response
+      });
+
+      /* ---------------- SUCCESS ---------------- */
+      if (response?.access_token) {
+
+        role = response.role;
+        msg = `Login success: ${role}`;
+
+        addDebugStep('LOGIN_SUCCESS', {
+          message: msg,
+          data: { role, userId: response.userId }
+        });
+
+        dispatch(setIsDealer(response.role === 'Dealer'));
+
+        if (response.VideoKYC === 'VideoKYCPENDING') {
+
+          addDebugStep('VIDEO_KYC_PENDING', {
+            status: 'INFO'
+          });
+
+          Alert.alert('', 'Video KYC Uploaded. Wait for admin approval.');
+          return;
+        }
+
+        authenticate(response);
+        dispatch(setUserId(response?.userId));
+        dispatch(setRefreshToken(response?.refresh_token));
+
+        userData(response[".expires"]);
+      }
+
+      /* ---------------- API ERROR ---------------- */
+      else if (response?.error || response?.message) {
+
+        const errorDescription =
+          response?.error_description ||
+          response?.message ||
+          response?.error ||
+          'Something went wrong';
+
+        msg = errorDescription;
+
+        addDebugStep('API_ERROR', {
+          status: 'ERROR',
+          message: errorDescription,
+          data: response
+        });
+
+        Alert.alert('Login Error', errorDescription);
+
+        if (response?.error === 'SENDOTP') {
+
+          addDebugStep('OTP_RESEND', {
+            status: 'INFO'
+          });
+
+          setShowOtpModal(true);
+        }
+      }
+
+      /* ---------------- UNKNOWN ---------------- */
+      else {
+
+        addDebugStep('UNKNOWN_RESPONSE', {
+          status: 'ERROR',
+          data: response
+        });
+
+        msg = 'Unexpected response';
+      }
+
+    } catch (error) {
+
+      const apiError =
+        error?.response?.data ||
+        error?.data ||
+        error;
+
+      const errorDescription =
+        apiError?.error_description ||
+        apiError?.message ||
+        apiError?.error ||
+        error?.message ||
+        'Network failed';
+
+      msg = errorDescription;
+
+      addDebugStep('CATCH_ERROR', {
+        status: 'ERROR',
+        message: errorDescription,
+        data: apiError
+      });
+
+      Alert.alert('Error', errorDescription);
+
+      // 🔥 Backup save (अगर finally skip हो जाए)
+      const debug = getDebugJson();
+      await saveDebugToStorage(debug);
+
+    } finally {
+
+      addDebugStep('FINAL', {
+        message: 'Flow completed',
+        data: { role, msg }
+      });
+
+      const debug = getDebugJson();
+
+      console.log("🧪 FULL DEBUG JSON 👉", JSON.stringify(debug, null, 2));
+
+      // 🔥 FINAL SAVE
+      await saveDebugToStorage(debug);
+
+      onReceiveNotification2({
+        notification: {
+          title: role || 'Login',
+          body: msg || 'Done',
+        },
+      });
+
+      setIsLoading(false);
+    }
+
+  }, [
+    dispatch,
+    post,
+    userEmail,
+    userPassword,
+    mobileNumber,
+    Loc_Data,
+    deviceInfo
+  ]);
+  const onPressLoginHardcoded = useCallback(async (otp) => {
+
+    initDebug(); // 🔥 reset हर बार
+
+    Keyboard.dismiss();
+    setIsLoading(true);
+
+    let role = '';
+    let msg = '';
+
+    try {
+
+      /* ---------------- INIT ---------------- */
+      addDebugStep('INIT', { message: 'Hardcoded login started' });
+
+      setShowOtpModal(false);
+      addDebugStep('OTP_MODAL_CLOSED');
+
+      const net = 'wifi';
+
+      addDebugStep('NETWORK_FIXED', {
+        data: { net }
+      });
+
+      /* ---------------- RAW DATA ---------------- */
+      const rawData = [
+        userEmail ?? 'demoUser',
+        userPassword ?? '1234',
+        otp ?? '',
+        '9876543210',
+        'BUILD_ID_TEST_123',
+        'UNIQUE_DEVICE_ID_TEST',
+        '27.3681',
+        '75.0427',
+        'CPH2249',
+        'OPPO',
+        '192.168.1.1',
+        'Test Address',
+        'Sikar',
+        '332311',
+        net
+      ];
+
+      addDebugStep('RAW_DATA_READY', {
+        data: rawData
+      });
+
+      /* ---------------- ENCRYPTION ---------------- */
+      const encryption = encrypt(rawData);
+
+      if (!encryption?.encryptedData || encryption.encryptedData.length < 15) {
+
+        addDebugStep('ENCRYPTION_FAILED', {
+          status: 'ERROR',
+          message: 'Encryption failed',
+          data: encryption
+        });
+
+        throw new Error('Encryption failed');
+      }
+
+      addDebugStep('ENCRYPTION_SUCCESS');
+
+      /* ---------------- PAYLOAD ---------------- */
+      const loginData = {
+        UserName: encryption.encryptedData[0],
+        Password: encryption.encryptedData[1],
+        'X-OTP': encryption.encryptedData[2],
+        Mobile: encryption.encryptedData[3],
+        Imei: encryption.encryptedData[4],
+        Devicetoken: encryption.encryptedData[5],
+        Latitude: encryption.encryptedData[6],
+        Longitude: encryption.encryptedData[7],
+        ModelNo: encryption.encryptedData[8],
+        BrandName: encryption.encryptedData[9],
+        IPAddress: encryption.encryptedData[10],
+        City: encryption.encryptedData[11],
+        Address: encryption.encryptedData[12],
+        PostalCode: encryption.encryptedData[13],
+        InternetTYPE: encryption.encryptedData[14],
+        grant_type: 'password',
+      };
+
+      addDebugStep('PAYLOAD_READY', {
+        data: { keys: Object.keys(loginData) }
+      });
+
+      /* ---------------- API CALL ---------------- */
+      addDebugStep('API_CALL_STARTED');
+
+      const responseRaw = await post({
+        url: APP_URLS.getToken,
+        data: loginData,
+        config: {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: 'bearer',
+            value1: encryption.keyEncode,
+            value2: encryption.ivEncode,
+          },
+        },
+      });
+
+      const response = responseRaw?.data ?? responseRaw ?? {};
+
+      addDebugStep('API_RESPONSE', {
+        data: response
+      });
+
+      /* ---------------- SUCCESS ---------------- */
+      if (response?.access_token) {
+
+        role = response.role || 'USER';
+        msg = 'Login success';
+
+        addDebugStep('LOGIN_SUCCESS', {
+          message: msg,
+          data: { role, userId: response.userId }
+        });
+
+        dispatch(setIsDealer(role === 'Dealer'));
+        authenticate(response);
+        dispatch(setUserId(response?.userId));
+        dispatch(setRefreshToken(response?.refresh_token));
+        userData(response[".expires"]);
+      }
+
+      /* ---------------- ERROR ---------------- */
+      else if (response?.error) {
+
+        msg = response?.error_description || 'Login failed';
+
+        addDebugStep('API_ERROR', {
+          status: 'ERROR',
+          message: msg,
+          data: response
+        });
+
+        if (response.error === 'SENDOTP') {
+          addDebugStep('OTP_RESEND', { status: 'INFO' });
+          setShowOtpModal(true);
+        }
+      }
+
+      /* ---------------- UNKNOWN ---------------- */
+      else {
+
+        msg = 'Unexpected response';
+
+        addDebugStep('UNKNOWN_RESPONSE', {
+          status: 'ERROR',
+          data: response
+        });
+      }
+
+    } catch (error) {
+
+      const errMsg = error?.message || 'Unknown error';
+      msg = errMsg;
+
+      addDebugStep('CATCH_ERROR', {
+        status: 'ERROR',
+        message: errMsg,
+        data: error
+      });
+
+      // 🔥 backup save
+      const debug = getDebugJson();
+      await saveDebugToStorage(debug);
+
+    } finally {
+
+      addDebugStep('FINAL', {
+        message: 'Hardcoded flow completed',
+        data: { role, msg }
+      });
+
+      const debug = getDebugJson();
+
+      console.log("🧪 HARDCODE DEBUG 👉", JSON.stringify(debug, null, 2));
+
+      // 🔥 FINAL SAVE
+      await saveDebugToStorage(debug);
+
+      setIsLoading(false);
+    }
+
+  }, [dispatch, post, userEmail, userPassword]);
+  const viewlog = async () => {
+    const debug = await getDebugFromStorage();
+
+    if (!debug) {
+      Alert.alert('Debug', 'No data');
       return;
     }
 
-    // ─── Null / Empty Response ───────────────────────────────────
-    if (!response) {
-      debugRole = 'NULL_RESPONSE';
-      debugMsg = 'Server returned null/undefined';
-      Alert.alert('Server Error', 'Server se koi response nahi aaya. Please retry.');
-      return;
-    }
-
-    // ─── Success ─────────────────────────────────────────────────
-    if (response?.access_token) {
-      debugRole = response.role || 'No Role Found';
-      debugMsg = `Login successful — Role: ${debugRole}`;
-
-      if (response?.role === 'Admin') {
-        debugRole = 'ADMIN_BLOCKED';
-        debugMsg = 'Admin login blocked on app';
-        Alert.alert('', 'Admin users are not allowed to login from the app. Please use the web portal to access your account.');
-        return;
-      }
-
-      if (response.VideoKYC === 'VideoKYCPENDING') {
-        debugRole = 'VIDEO_KYC_PENDING';
-        debugMsg = 'Video KYC awaiting admin approval';
-        Alert.alert('', 'Video KYC Uploaded. Wait for admin approval.');
-        return;
-      }
-
-      dispatch(setIsDealer(debugRole === 'Dealer'));
-      authenticate(response);
-      dispatch(setUserId(response?.userId));
-      dispatch(setRefreshToken(response?.refresh_token));
-      userData(response[".expires"]);
-
-    // ─── API-Level Error ──────────────────────────────────────────
-    } else if (response?.error) {
-      debugRole = 'API_ERROR';
-      debugMsg = response?.error_description || 'Unknown API Error';
-      Alert.alert('Login Error', debugMsg);
-      if (response.error === 'SENDOTP') setShowOtpModal(true);
-
-    // ─── Unexpected Response (yahi NOT_SET ka asli reason tha) ───
-    } else {
-      debugRole = 'UNEXPECTED_RESPONSE';
-      debugMsg = `No token or error in response: ${JSON.stringify(response)}`;
-      //await appendLog(iswritelog, `UNEXPECTED: ${debugMsg}`, uniqueId);
-      Alert.alert('Error', 'Server se unexpected response mila. Support se contact karein.');
-    }
-
-  } catch (error) {
-    debugRole = 'EXCEPTION';
-    debugMsg = error?.message ?? 'Unknown exception (no message)';
-    //await appendLog(iswritelog, `EXCEPTION: ${debugMsg}`, uniqueId).catch(() => {});
-    ToastAndroid.show(`Error: ${debugMsg}`, ToastAndroid.LONG);
-
-  } finally {
-     appendLog(iswritelog, `--- END LOGIN | role=${debugRole} | msg=${debugMsg} ---`, uniqueId)
-      .catch(() => {});
-    onReceiveNotification2({ notification: { title: debugRole, body: debugMsg } });
-    setIsLoading(false);
+    Alert.alert(
+      'Debug JSON',
+      JSON.stringify(debug, null, 2).slice(0, 3000) // ⚠️ limit
+    );
   }
-}, [dispatch, navigation, post, userEmail, userPassword, mobileNumber, Loc_Data, deviceInfo]);
+
+
+  // const onPressLogin = useCallback(async (otp) => {
+  //   const uniqueId = 'DEBUG_OPPO';
+  //   Keyboard.dismiss();
+  //   setIsLoading(true);
+  //   let debugRole = 'NOT_SET';
+  //   let debugMsg = 'INITIAL_STATE';
+
+  //   try {
+  //    // await appendLog(iswritelog, "--- START LOGIN PROCESS ---", uniqueId);
+  //     setShowOtpModal(false);
+
+  //     const net = (await getCarrier()) || 'wifi/net';
+
+  //     const rawData = [
+  //       safeValue(userEmail), safeValue(userPassword), otp, safeValue(mobileNumber),
+  //       safeValue(deviceInfo?.buildId), safeValue(deviceInfo?.uniqueId),
+  //       safeValue(Loc_Data?.latitude), safeValue(Loc_Data?.longitude),
+  //       safeValue(deviceInfo?.modelNumber), safeValue(deviceInfo?.brand),
+  //       safeValue(deviceInfo?.ipAddress), safeValue(deviceInfo?.address),
+  //       safeValue(deviceInfo?.city), safeValue(deviceInfo?.postalCode), safeValue(net)
+  //     ];
+  // console.log('🔐 RAW DATA:', rawData.join(', '));
+
+  //     const encryption = encrypt(rawData);
+  //     if (!encryption) throw new Error('Encryption Object is null');
+  //     if (!encryption?.encryptedData || encryption.encryptedData.length < 15)
+  //       throw new Error('Incomplete Encrypted Data');
+
+  //     const loginData = {
+  //       UserName: encryption.encryptedData[0],
+  //       Password: encryption.encryptedData[1],
+  //       'X-OTP': encryption.encryptedData[2],
+  //       Mobile: encryption.encryptedData[3],
+  //       Imei: encryption.encryptedData[4],
+  //       Devicetoken: encryption.encryptedData[5],
+  //       Latitude: encryption.encryptedData[6],
+  //       Longitude: encryption.encryptedData[7],
+  //       ModelNo: encryption.encryptedData[8],
+  //       BrandName: encryption.encryptedData[9],
+  //       IPAddress: encryption.encryptedData[10],
+  //       City: encryption.encryptedData[11],
+  //       Address: encryption.encryptedData[12],
+  //       PostalCode: encryption.encryptedData[13],
+  //       InternetTYPE: encryption.encryptedData[14],
+  //       grant_type: 'password',
+  //     };
+
+  //     const config = {
+  //       headers: {
+  //         'Content-Type': 'application/x-www-form-urlencoded',
+  //         Authorization: 'bearer',
+  //         value1: encryption.keyEncode,
+  //         value2: encryption.ivEncode,
+  //       },
+  //     };
+
+  //     // ─── API Call ────────────────────────────────────────────────
+  //     let response;
+  //     try {
+  //       response = await post({ url: APP_URLS.getToken, data: loginData, config });
+  //    ///   await appendLog(iswritelog, `RAW_RESPONSE: ${JSON.stringify(response)}`, uniqueId);
+  //     } catch (networkError) {
+  //       debugRole = 'NETWORK_ERROR';
+  //       debugMsg = networkError?.message || 'Network request failed';
+  //       //Alert.alert('Network Error', 'Internet connection check karein aur dobara try karein.');
+  //       return;
+  //     }
+
+  //     // ─── Null / Empty Response ───────────────────────────────────
+  //     if (!response) {
+  //       debugRole = 'NULL_RESPONSE';
+  //       debugMsg = 'Server returned null/undefined';
+  //       //Alert.alert('Server Error', 'Server se koi response nahi aaya. Please retry.');
+  //       return;
+  //     }
+
+  //     // ─── Success ─────────────────────────────────────────────────
+  //     if (response) {
+  //       debugRole = response.role || 'No Role Found';
+  //       debugMsg = `Login successful — Role: ${debugRole}`;
+
+  //       if (response?.role === 'Admin') {
+  //         debugRole = 'ADMIN_BLOCKED';
+  //         debugMsg = 'Admin login blocked on app';
+  //         Alert.alert('', 'Admin users are not allowed to login from the app. Please use the web portal to access your account.');
+  //         return;
+  //       }
+
+  //       if (response.VideoKYC === 'VideoKYCPENDING') {
+  //         debugRole = 'VIDEO_KYC_PENDING';
+  //         debugMsg = 'Video KYC awaiting admin approval';
+  //         Alert.alert('', 'Video KYC Uploaded. Wait for admin approval.');
+  //         return;
+  //       }
+
+  //       dispatch(setIsDealer(debugRole === 'Dealer'));
+  //       authenticate(response);
+  //       dispatch(setUserId(response?.userId));
+  //       dispatch(setRefreshToken(response?.refresh_token));
+  //       userData(response[".expires"]);
+
+  //     // ─── API-Level Error ──────────────────────────────────────────
+  //     } else if (response?.error) {
+  //       debugRole = 'API_ERROR';
+  //       debugMsg = response?.error_description || 'Unknown API Error';
+  //       Alert.alert('Login Error', debugMsg);
+  //       if (response.error === 'SENDOTP') setShowOtpModal(true);
+
+  //     // ─── Unexpected Response (yahi NOT_SET ka asli reason tha) ───
+  //     } else {
+  //       debugRole = 'UNEXPECTED_RESPONSE';
+  //       debugMsg = `No token or error in response: ${JSON.stringify(response)}`;
+  //       //await appendLog(iswritelog, `UNEXPECTED: ${debugMsg}`, uniqueId);
+  //       //Alert.alert('Error', 'Server se unexpected response mila. Support se contact karein.');
+  //     }
+
+  //   } catch (error) {
+  //     debugRole = 'EXCEPTION';
+  //     debugMsg = error?.message ?? 'Unknown exception (no message)';
+  //     //await appendLog(iswritelog, `EXCEPTION: ${debugMsg}`, uniqueId).catch(() => {});
+  //     ToastAndroid.show(`Error: ${debugMsg}`, ToastAndroid.LONG);
+
+  //   } finally {
+  //      appendLog(iswritelog, `--- END LOGIN | role=${debugRole} | msg=${debugMsg} ---`, uniqueId)
+  //       .catch(() => {});
+  //     onReceiveNotification2({ notification: { title: debugRole, body: debugMsg } });
+  //     setIsLoading(false);
+  //   }
+  // }, [dispatch, navigation, post, userEmail, userPassword, mobileNumber, Loc_Data, deviceInfo]);
   const onPressLogin2 = useCallback(async () => {
     Keyboard.dismiss();
     setIsLoading(true);
@@ -498,7 +1014,7 @@ const onPressLogin = useCallback(async (otp) => {
       const json = await authResponse.json();
       if (json.status === 'SUCCESS') {
         const status = await SecurityModule.checkDeviceSecurity();
-        if (status === 'SECURE') {
+        if (status === 'SECUREe') {
           setShowEnable(true);
           setSecToken(authData?.access_token);
         } else {
@@ -586,15 +1102,15 @@ const onPressLogin = useCallback(async (otp) => {
     return (
       <LinearGradient colors={[colorConfig.secondaryColor, colorConfig.primaryColor]} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View style={{ transform: [{ scale: logoAnim }], alignItems: 'center' }}>
-          {/* <Image source={require('../../../assets/images/app_logo.png')}
-            style={{ width: wScale(110), height: wScale(110) }} resizeMode='contain' /> */}
+          <FastImage
+            source={{
+              priority: FastImage.priority.high,
+              uri: `${IMAGE_BASE_URL}${APP_URLS.app_logo}`
+            }}
+            // source={require('../../.
+            // ./assets/images/app_logo.png')}
 
-     <FastImage
-  source={{uri:`${IMAGE_BASE_URL}app_logo.png`}}
-  style={{ width: wScale(110), height: wScale(110) }}
-  resizeMode={FastImage.resizeMode.contain} // ← Yeh dhyan rakhein
-/>
-
+            style={{ width: wScale(110), height: wScale(110) }} resizeMode='contain' />
         </Animated.View>
         <ActivityIndicator color="#6C63FF" size="large" style={{ marginTop: 24 }} />
       </LinearGradient>
@@ -649,141 +1165,134 @@ const onPressLogin = useCallback(async (otp) => {
               colors={[colorConfig.primaryColor, colorConfig.secondaryColor]}
               style={styles.logoGlass}
             >
-<FastImage
-  style={styles.logoImg}
-  source={{
-    uri: `${IMAGE_BASE_URL}app_logo.png`,
-    priority: FastImage.priority.high,
-    cache: FastImage.cacheControl.immutable,
-  }}
-  resizeMode={FastImage.resizeMode.contain}
-/>
 
-{/* <SmartIcon uri={'https://cdn.jsdelivr.net/gh/rndeveloper1211/vwiImages/app_logo.png'}
-/> */}
+              <FastImage
+                source={{
+                  priority: FastImage.priority.high,
+                  uri: `${IMAGE_BASE_URL}${APP_URLS.app_logo}`
+                }}
+                style={styles.logoImg}
+                resizeMode={FastImage.resizeMode.contain}
+              />
             </LinearGradient>
             <Text style={styles.appName}>{APP_URLS.AppName}</Text>
             <Text style={styles.tagline}>{translate("Welcome back")}</Text>
           </View>
 
           {/* ── Form Card ── */}
-      <View style={styles.card}>
+          <View style={styles.card}>
 
-  {/* Username Input */}
-  <View style={styles.inputWrapper}>
-    <View style={styles.iconBox}>
+            {/* Username Input */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.iconBox}>
+                <SvgUri height={hScale(22)} width={hScale(22)} uri={svg.personUser} />
+              </View>
+              <TextInput
+                style={styles.textInput}
+                cursorColor={colorConfig.primaryColor}
+                placeholder={translate('emailOrMobile')}
+                autoCapitalize="none"
+                placeholderTextColor={'#ffff'}
+                value={userEmail}
+                onChangeText={text => setUserEmail(text)}
+              />
+            </View>
 
-<SmartIcon uri={svg.personUser}/>
+            {/* Password Input */}
+            <View style={styles.inputWrapper}>
+              <View style={styles.iconBox}>
+                <SvgUri height={hScale(22)} width={hScale(22)} uri={svg.Password} />
+              </View>
+              <TextInput
+                style={styles.textInput}
+                cursorColor={colorConfig.primaryColor}
+                placeholder={translate('password')}
+                value={userPassword}
+                onChangeText={text => setUserPassword(text)}
+                placeholderTextColor={'#ffff'}
+                secureTextEntry={secureEntry}
+              />
+              {userPassword.length >= 5 && (
+                <TouchableOpacity
+                  onPressOut={ToggleSecureEntry}
+                  onPressIn={ToggleSecureEntry}
+                  style={styles.eyeBtn}
+                >
+                  <ShowEye color1="rgba(255,255,255,0.5)" color2="rgba(255,255,255,0.5)" />
+                </TouchableOpacity>
+              )}
+            </View>
 
-      {/* <SvgUri height={hScale(22)} width={hScale(22)} uri={svg.personUser} /> */}
-    </View>
-    <TextInput
-      style={styles.textInput}
-      cursorColor={colorConfig.primaryColor}
-      placeholder={translate('emailOrMobile')}
-      autoCapitalize="none"
-      placeholderTextColor={'rgba(255,255,255,0.4)'}
-      value={userEmail}
-      onChangeText={text => setUserEmail(text)}
-    />
-  </View>
+            {/* Remember me + Forgot */}
+            <View style={styles.optionRow}>
+              <TouchableOpacity
+                style={styles.rememberRow}
+                onLongPress={() => viewlog()}
+                onPress={() => {
+                  setRemember(!remember);
+                }}
+              >
+                <View style={[styles.checkbox, remember && styles.checkboxActive]}>
+                  {remember && <CheckSvg size={8} />}
+                </View>
+                <Text style={styles.optionText}>{translate('remember_me')}</Text>
+              </TouchableOpacity>
 
-  {/* Password Input */}
-  <View style={styles.inputWrapper}>
-    <View style={styles.iconBox}>
+              <TouchableOpacity
+                onLongPress={() => { setisWriteLog(true); }}
+                onPress={() => setShowForgotPasswordModal(true)}
+              >
+                <Text style={[styles.forgotText, iswritelog && { color: '#ff6b6b' }]}>
+                  {translate('forgotPassword')}
+                </Text>
+              </TouchableOpacity>
+            </View>
 
-      <SmartIcon uri={svg.Password}/>
-      {/* <SvgUri height={hScale(22)} width={hScale(22)} uri={svg.Password} /> */}
-    </View>
-    <TextInput
-      style={styles.textInput}
-      cursorColor={colorConfig.primaryColor}
-      placeholder={translate('password')}
-      value={userPassword}
-      onChangeText={text => setUserPassword(text)}
-      placeholderTextColor={'rgba(255,255,255,0.4)'}
-      secureTextEntry={secureEntry}
-    />
-    {userPassword.length >= 5 && (
-      <TouchableOpacity
-        onPressOut={ToggleSecureEntry}
-        onPressIn={ToggleSecureEntry}
-        style={styles.eyeBtn}
-      >
-        <ShowEye color1="rgba(255,255,255,0.5)" color2="rgba(255,255,255,0.5)" />
-      </TouchableOpacity>
-    )}
-  </View>
+            {/* Login Button */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onLongPress={() => onPressLoginHardcoded("")}
+              onPress={() => {
+                if (userEmail && userPassword) {
+                  onPressLogin('');
+                } else {
+                  listenFCMDeviceToken();
+                  ToastAndroid.show(
+                    "Please enter valid User ID and Password, you cannot leave it blank",
+                    ToastAndroid.SHORT
+                  );
+                }
+              }}
+            >
+              <LinearGradient
+                colors={[colorConfig.primaryColor, colorConfig.secondaryColor]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.loginBtn}
+              >
+                {isLoading
+                  ? <ActivityIndicator color="#fff" size="small" />
+                  : <Text style={styles.loginBtnText}>{translate('Login')}</Text>
+                }
+              </LinearGradient>
+            </TouchableOpacity>
 
-  {/* Remember me + Forgot */}
-  <View style={styles.optionRow}>
-    <TouchableOpacity
-      style={styles.rememberRow}
-      onPress={() => {
-        setRemember(!remember);
-      }}
-    >
-      <View style={[styles.checkbox, remember && styles.checkboxActive]}>
-        {remember && <CheckSvg size={8} />}
-      </View>
-      <Text style={styles.optionText}>{translate('remember_me')}</Text>
-    </TouchableOpacity>
+            {/* Divider */}
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>{translate('or')}</Text>
+              <View style={styles.dividerLine} />
+            </View>
 
-    <TouchableOpacity
-      onLongPress={() => { setisWriteLog(true); }}
-      onPress={() => setShowForgotPasswordModal(true)}
-    >
-      <Text style={[styles.forgotText, iswritelog && { color: '#ff6b6b' }]}>
-        {translate('forgotPassword')}
-      </Text>
-    </TouchableOpacity>
-  </View>
+            {/* Sign Up Row */}
+            <View style={styles.signupRow}>
+              <Text style={styles.signupLabel}>{translate('signupText')}</Text>
+              <TouchableOpacity onPress={onPressSignUp}>
+                <Text style={styles.signupLink}>{translate('signUp')}</Text>
+              </TouchableOpacity>
+            </View>
 
-  {/* Login Button */}
-  <TouchableOpacity
-    activeOpacity={0.85}
-    onLongPress={() => onPressLogin2("")}
-    onPress={() => {
-      if (userEmail && userPassword) {
-        onPressLogin('');
-      } else {
-        listenFCMDeviceToken();
-        ToastAndroid.show(
-          "Please enter valid User ID and Password, you cannot leave it blank",
-          ToastAndroid.SHORT
-        );
-      }
-    }}
-  >
-    <LinearGradient
-      colors={[colorConfig.primaryColor, colorConfig.secondaryColor]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 0 }}
-      style={styles.loginBtn}
-    >
-      {isLoading
-        ? <ActivityIndicator color="#fff" size="small" />
-        : <Text style={styles.loginBtnText}>{translate('Login')}</Text>
-      }
-    </LinearGradient>
-  </TouchableOpacity>
-
-  {/* Divider */}
-  <View style={styles.dividerRow}>
-    <View style={styles.dividerLine} />
-    <Text style={styles.dividerText}>{translate('or')}</Text>
-    <View style={styles.dividerLine} />
-  </View>
-
-  {/* Sign Up Row */}
-  <View style={styles.signupRow}>
-    <Text style={styles.signupLabel}>{translate('signupText')}</Text>
-    <TouchableOpacity onPress={onPressSignUp}>
-      <Text style={styles.signupLink}>{translate('signUp')}</Text>
-    </TouchableOpacity>
-  </View>
-
-</View>
+          </View>
 
           {/* Modals */}
           <ForgotPasswordModal
@@ -883,8 +1392,8 @@ const styles = StyleSheet.create({
     marginBottom: hScale(14),
   },
   logoImg: {
-    width: '75%',
-    height: '75%',
+    width: '90%',
+    height: '90%',
   },
   appName: {
     fontSize: wScale(22),

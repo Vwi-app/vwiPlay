@@ -15,6 +15,8 @@ import ShareGoback from './ShareGoback';
 import ViewShot, { captureRef } from 'react-native-view-shot';
 import Share from 'react-native-share';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getImageSource2 } from '../utils/network/NetWorkImages';
+import { translate } from '../utils/languageUtils/I18n';
 
 
 export default function AddMoneyPayResponse() {
@@ -141,7 +143,7 @@ const onPressGoBack = () => {
         quality: 0.7,
       });
       await Share.open({
-        message: `key_hiiams_47 ${APP_URLS.AppName} App.`,
+        message: translate(`key_hiiams_47 ${APP_URLS.AppName} App.`),
         url: uri,
       });
     } catch (e) {
@@ -173,7 +175,10 @@ const onPressGoBack = () => {
           }]} />
 
 
-          <ImageBackground source={{uri:`${IMAGE_BASE_URL}HeaderBg.png`}}
+          <ImageBackground 
+          
+          // source={{ uri :`${IMAGE_BASE_URL}HeaderBg.png`}}
+          source={getImageSource2('HeaderBg.png')}
             style={styles.imgstyle}
             resizeMode="cover"
           >

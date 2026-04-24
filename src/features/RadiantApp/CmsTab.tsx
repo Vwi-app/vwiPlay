@@ -36,6 +36,7 @@ import CmsReferredPointsSvg from '../drawer/svgimgcomponents/CmsReferredPointsSv
 import CashDepositReportSvg from '../drawer/svgimgcomponents/CashDepositReportSvg';
 import { TextStyle } from 'react-native';
 import { Color } from 'react-native-alert-notification/lib/typescript/service';
+import { translate } from '../../utils/languageUtils/I18n';
 
 
 const CmsTab = () => {
@@ -85,8 +86,8 @@ const CmsTab = () => {
                         {item.img}
                     </View>
                     <View style={[styles.inveiw,]}>
-                        <Text style={styles.cardText}>{item.title}</Text>
-                        <Text style={styles.description}>{item.description}</Text>
+                        <Text style={styles.cardText}>{translate(item.title)}</Text>
+                        <Text style={styles.description}>{translate(item.description)}</Text>
                     </View>
                     <NextErrowSvg2 color="#000" />
                 </TouchableOpacity>

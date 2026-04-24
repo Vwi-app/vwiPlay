@@ -19,7 +19,7 @@ import { commonStyles } from "../../utils/styles/commonStyles";
 import { shareSlipImage } from "../../utils/shareSlipImage ";
 import ShareGoback from "../ShareGoback";
 import { useNavigation } from "../../utils/navigation/NavigationService";
-import { IMAGE_BASE_URL } from "../../utils/network/urls";
+import { getImageSource2 } from "../../utils/network/NetWorkImages";
 
 
 type Row = {
@@ -83,10 +83,7 @@ onGoBack
 
 
               <ImageBackground
-                source={{uri:`${IMAGE_BASE_URL}HeaderBg.png`,
-                  
-
-                }}
+                source={getImageSource2("HeaderBg.png")}
                 style={styles.imgstyle}
               >
                 <View style={styles.greenTop}>

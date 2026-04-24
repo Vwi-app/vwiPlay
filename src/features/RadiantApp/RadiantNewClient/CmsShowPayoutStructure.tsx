@@ -1,7 +1,7 @@
 import { translate } from "../../../utils/languageUtils/I18n";
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, ImageBackground, Linking } from 'react-native';
-import { APP_URLS, IMAGE_BASE_URL } from '../../../utils/network/urls';
+import { APP_URLS } from '../../../utils/network/urls';
 import useAxiosHook from '../../../utils/network/AxiosClient';
 import AppBarSecond from '../../drawer/headerAppbar/AppBarSecond';
 import { hScale, wScale } from '../../../utils/styles/dimensions';
@@ -20,6 +20,7 @@ import GradientBorder from '../../../components/AnimatedBorderView';
 import NoDatafound from '../../drawer/svgimgcomponents/Nodatafound';
 import DynamicButton from '../../drawer/button/DynamicButton';
 import CmsPayoutStructure from './CmsPayoutStructure';
+import { getImageSource2 } from "../../../utils/network/NetWorkImages";
 
 const CmsShowPayoutStructure = () => {
     const { colorConfig } = useSelector((state: RootState) => state.userInfo);
@@ -44,7 +45,7 @@ const CmsShowPayoutStructure = () => {
     return (
         <View style={{ flex: 1, marginBottom: hScale(10) }}>
             <View>
-                <ImageBackground source={{uri: IMAGE_BASE_URL + 'cmsTableB.jpeg'}}
+                <ImageBackground source={getImageSource2('cmsTableB.jpeg')}
                     resizeMode='cover'
                     style={styles.bgImage}>
                     <Text style={styles.title}>{translate("RCE_Payout_Structure")}</Text>
